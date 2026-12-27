@@ -2,7 +2,7 @@
 
 A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The stack in the menu bar shows how many sessions and subagents appear to be working. Click it to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
 
-[Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
+[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9/Agent-Control-1.9-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ## 언어와 미리보기 서버
 
@@ -93,6 +93,8 @@ With Apple’s developer tools installed, run these commands from this directory
 ./build.sh
 open ".build/Agent Control.app"
 ```
+
+For a universal disk image, run `Tools/package.sh` from a clean checkout on macOS. The script builds both architectures, creates an Applications shortcut, mounts the image read-only, verifies the app against the build and writes a SHA-256 checksum next to the DMG in `.build/release/`. These local builds use ad hoc signatures and do not include Apple notarization.
 
 The build generates the icon, compiles SwiftUI and a native C sampler, links the system SQLite library and verifies an ad hoc signature for local use. No package download is required. Docker controls expect `/usr/local/bin/docker` and the `desktop-linux` context. The build queue looks for npm on the Homebrew and system paths.
 

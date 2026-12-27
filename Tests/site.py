@@ -115,6 +115,14 @@ for url, page in pages.items():
         app = next(n for n in page.graph if n["@type"] == "SoftwareApplication")
         assert app["softwareVersion"] == VERSION and app["sameAs"] == REPO
         check_link(url, app["installUrl"])
+        dmg = f"{REPO}/releases/download/v{VERSION}/Agent-Control-{VERSION}-universal.dmg"
+        assert app["downloadUrl"] == dmg and page.links.count(dmg) == 2
+        assert dmg + ".sha256" in page.links
+        assert f"{REPO}/releases/tag/v{VERSION}" in page.links
+        assert "FILE_SIZE" not in source and "<details>" in source
+        assert "https://support.apple.com/en-us/102445" in page.links
+        for public_file in (ROOT / "README.md", SITE / "Guide.md", SITE / "llms.txt"):
+            assert dmg in public_file.read_text(encoding="utf-8")
         commands = (SITE / url[len(HOME):] / "index.html").read_text(encoding="utf-8")
         snippet = commands.split("<pre><code>")[1].split("</code></pre>")[0]
         assert snippet == (ROOT / "README.md").read_text(encoding="utf-8").split("```sh\n")[1].split("\n```")[0]

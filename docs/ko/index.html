@@ -12,7 +12,7 @@
   <link rel="alternate" hreflang="ko" href="https://soontobemil.github.io/agent-control/ko/">
   <link rel="alternate" hreflang="x-default" href="https://soontobemil.github.io/agent-control/">
   <link rel="icon" type="image/png" href="../agent-control.png">
-  <link rel="stylesheet" href="../site.css?v=78fdd0f6f0">
+  <link rel="stylesheet" href="../site.css?v=ac3d867259">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:site_name" content="Agent Control">
@@ -66,6 +66,7 @@
         "operatingSystem": "macOS 14.0 or later",
         "softwareVersion": "1.9",
         "license": "https://github.com/soontobemil/agent-control/blob/main/LICENSE",
+        "downloadUrl": "https://github.com/soontobemil/agent-control/releases/download/v1.9/Agent-Control-1.9-universal.dmg",
         "installUrl": "https://soontobemil.github.io/agent-control/ko/#install",
         "screenshot": "https://soontobemil.github.io/agent-control/Projects.png",
         "image": "https://soontobemil.github.io/agent-control/agent-control.png",
@@ -116,7 +117,7 @@
       <a href="../monitoring/">사용법 (영문)</a>
       <a href="../privacy/">데이터 (영문)</a>
       <a lang="en" hreflang="en" href="../">English</a>
-      <a class="build" href="#install"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><path d="M2 3l5 5-5 5m6 0h6"/></svg>소스에서 빌드</a>
+      <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.9/Agent-Control-1.9-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg><span class="wide">Mac용 다운로드</span><span class="small">다운로드</span></a>
     </nav>
   </header>
   <main id="main">
@@ -125,6 +126,7 @@
         <div class="ac-intro">
           <h1>어떤 에이전트가 Mac을 느리게 할까요?</h1>
           <p>Mac 메뉴 막대에서 Codex와 Claude Code를 확인하고, 메모리를 많이 쓰거나 답변을 기다리는 세션을 바로 찾으세요.</p>
+          <div class="requirements">macOS 14 이상 · Apple Silicon 및 Intel · <a href="#install">Apple 공증 및 설치 안내</a></div>
         </div>
         <div class="ac-fallback">
           <a href="../Projects.png"><img src="../Projects.png" width="1010" height="600" alt="프로젝트별 세션과 실행 중인 서버의 메모리 사용량"></a>
@@ -173,13 +175,26 @@
     <div class="content">
       <section id="install">
         <h2>Mac에 Agent Control 설치하기</h2>
-        <p>Agent Control 1.9은 MIT 라이선스로 공개된 무료 앱입니다. macOS 14 Sonoma 이상에서 Xcode와 명령줄 도구를 설치하고 터미널에서 다음 명령을 실행하세요.</p>
+        <p>Agent Control 1.9는 무료 오픈소스 앱입니다. macOS 14 이상을 사용하는 Apple Silicon 및 Intel Mac에 Xcode 없이 설치할 수 있습니다.</p>
+        <div class="release">
+          <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.9/Agent-Control-1.9-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg>Mac용 다운로드</a>
+          <span>1.9 · DMG · 2.7 MB</span>
+        </div>
+        <ol>
+          <li>다운로드한 <strong>.dmg</strong> 파일을 열고 <strong>Agent Control</strong>을 <strong>Applications(응용 프로그램)</strong> 폴더로 드래그하세요.</li>
+          <li>응용 프로그램 폴더에서 앱을 여세요. <strong>설정 → 언어</strong>에서 한국어 또는 영어를 선택할 수 있습니다.</li>
+        </ol>
+        <p class="note"><strong>첫 실행 시 주의하세요.</strong> 이 버전은 Apple 공증을 받지 않아 macOS에서 실행을 차단할 수 있습니다. 출처와 파일을 신뢰할 때만 <a href="https://support.apple.com/en-us/102445">Apple의 안내</a>에 따라 시스템 설정 → 개인정보 보호 및 보안에서 해당 앱의 실행을 허용하세요.</p>
+        <p class="sources"><a href="https://github.com/soontobemil/agent-control/releases/tag/v1.9">릴리스 정보</a> · <a href="https://github.com/soontobemil/agent-control/releases/download/v1.9/Agent-Control-1.9-universal.dmg.sha256">SHA-256 체크섬</a></p>
+        <p>같은 Mac 계정에서 Codex 또는 Claude Code로 작업을 시작한 뒤 <kbd>⌘1</kbd>을 누르면 프로젝트 목록이 열립니다.</p>
+        <details>
+          <summary>소스에서 직접 빌드하기</summary>
+          <p>직접 빌드하려면 Xcode와 명령줄 도구를 설치한 뒤 터미널에서 실행하세요.</p>
         <pre><code>git clone https://github.com/soontobemil/agent-control.git
 cd agent-control
 ./build.sh
 open ".build/Agent Control.app"</code></pre>
-        <p>빌드가 끝나면 <code>.build/Agent Control.app</code>을 응용 프로그램 폴더에 복사할 수 있습니다. <strong>설정 → 언어</strong>에서 한국어와 영어를 전환하세요.</p>
-        <p>같은 Mac 계정에서 Codex 또는 Claude Code로 작업을 시작하고 <kbd>⌘1</kbd>을 누르면 프로젝트 목록이 열립니다. 창을 닫아도 메뉴 막대에서 실행됩니다.</p>
+        </details>
       </section>
       <section id="projects">
         <h2>어떤 에이전트가 내 입력을 기다리나요?</h2>
