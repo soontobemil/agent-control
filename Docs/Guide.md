@@ -1,0 +1,107 @@
+# Agent Control user guide
+
+A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The stack in the menu bar shows how many sessions and subagents appear to be working. Click it to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
+
+[Quick start](../README.md)
+
+## 언어와 미리보기 서버
+
+**설정 → 언어**에서 한국어와 English를 선택합니다. 처음 실행하면 Mac의 기본 언어에 따라 한국어 또는 영어가 선택됩니다. 선택한 언어는 다음 실행에도 유지됩니다. 프로젝트명, 세션 제목, 파일 경로는 그대로 표시합니다.
+
+**미리보기 서버**는 웹사이트를 이 Mac에서 확인할 수 있도록 실행한 Next.js 서버입니다. 세션이 끝나도 서버는 메모리를 쓸 수 있습니다. 서버를 선택하고 **미리보기 열기**로 화면을 확인하거나 세션 이름을 눌러 연결된 작업을 찾으세요. 서버가 필요한 브라우저 탭이나 작업이 없는지 먼저 확인하세요.
+
+## Delete a session / 세션 삭제
+
+**프로젝트**에서 세션 행 오른쪽의 휴지통을 누르거나 우클릭한 뒤 **세션 삭제…**를 선택하세요. 원본 앱, 세션 이름, ID와 하위 기록 수를 확인하세요. Esc로 취소할 수 있습니다.
+
+- **Codex**에서 **영구 삭제**를 선택하면 원본과 연결된 하위 에이전트 기록이 삭제됩니다. 복구할 수 없습니다. 하위 세션만 삭제할 때는 해당 하위 행에서 시작하세요.
+- **Claude Code**에서 **휴지통으로 이동**을 선택하면 이 Mac의 대화 파일과 해당 세션 폴더, 확인된 데스크톱 기록을 휴지통으로 옮깁니다. 동기화된 복사본과 공유 기록은 남을 수 있습니다.
+- 작업 중이거나 입력을 기다리는 것으로 감지된 세션은 삭제가 차단됩니다. 삭제해도 프로젝트 파일, 브라우저 탭과 실행 중인 서버는 유지됩니다.
+
+Choose **Settings → Language → English** to switch languages. In the project tree, table or inspector, use the trash icon on a session to review its original provider, name and ID. The app checks again for changed records and detected active work when you confirm. The Codex CLI permanently deletes that session and its descendants, even those outside the recent list. Claude Code moves the local transcript, associated session directory and verified Desktop metadata to this Mac’s Trash. Shared history and synced copies can remain. Deletion leaves project files and running processes alone.
+
+## Back and Forward
+
+Use the **‹** and **›** toolbar buttons, **⌘[** and **⌘]**, or **Sessions → Back / Forward**. When you visit **Previews** from a session, Back restores your previous filters, search, expanded branches, layout and inspector. Forward returns to the selected preview. Visiting a different page after going back starts a new path. Agent Control keeps the last 50 visits in memory until quit.
+
+In **Previews**, click the session name beside the folder icon to reveal its project and details inside Agent Control. The **↗** icon opens the original conversation in its provider app. Back and Forward stay within Agent Control. They never restart or stop servers. When a selected server disappears, select a current server before taking action.
+
+## Filter Projects by activity or usage
+
+Open **Projects** with **⌘1**. Use the checkboxes above the tree or table. Leave all three unchecked to see everything.
+
+| Check | What you see |
+| --- | --- |
+| Active | Sessions working or waiting for input, including those without a measured process |
+| CPU | Sessions using at least 0.1% of a core at the displayed precision by default |
+| Memory | Any measured memory by default, including preview servers left running by completed sessions |
+| Active, CPU and Memory with Match Any | Active sessions plus anything still using CPU or memory |
+| CPU and Memory with Match All | Only sessions meeting both resource thresholds |
+
+Use the sliders button to change the minimum CPU or memory. **Match Any** and **Match All** apply when at least two conditions are checked. **Clear** resets the project filters, thresholds and tree order. You can combine a filter with the search field.
+
+Choose **Highest CPU** or **Most memory** in the tree to rank project folders and their branches by measured usage. The table uses its sortable column headers. Each folder total covers matched processes, including subagents and previews, counted once within that project. A **Parent** line gives context for a matching subagent and contributes no extra usage. Pickle can match resource filters in the tree at the application level. A dash means no measurement is available.
+
+## Project tree
+
+Open **Projects** with **⌘1**. Click a folder or its disclosure arrow to expand it. A row is one conversation or delegated task. The first line names the task. The second shows the agent and its latest observed activity. Each session has a single place in the tree. Its subagents, preview servers and assigned Aside tabs appear below it. An active branch opens automatically, with inactive conversations grouped in **Other Sessions**. Use the toolbar arrows to collapse or expand all project folders.
+
+- The **Active** sidebar shortcut is **⇧⌘A**. On a provider or subagent page, use **Active Only** to narrow the list.
+- **⌘2** shows the project tree. **⌘3** opens the sortable session table. By default the tree keeps active sessions first and sorts by name within each group so incoming events don’t reshuffle the rows.
+- **⌘F** searches by title, project, provider or ID. **⌘+** and **⌘−** change the content size from 80% to 150%. **⌘0** restores 100%. The zoom animation follows Reduce Motion.
+- **Move to Project** appears when you right-click a main session or Pickle. Choose **New Project…** or an existing destination. **Automatic** restores the original grouping. Changes stay in Agent Control. Files, Git worktrees and the provider’s own projects are unchanged.
+
+**Task names** come from a local label, the delegated Codex task name, or the original session title. Right-click a row and choose **Edit Task Name…** to set a local label or reset it. The inspector **ⓘ** shows the original title or nickname, project, parent and working folder when available. Original names and local labels are both searchable. A label describes the task’s purpose. **Working** reflects recent activity, **Needs input** indicates a request, **Done** indicates a completion event and **Quiet** means recent activity could not be confirmed.
+
+**Project grouping** uses a manual assignment first. A single saved Codex project name of four or more characters in a task title or directory can suggest a group. Ambiguous matches keep the original assignment. For Codex sessions the original assignment comes from the provider when available. The fallback is the enclosing Git repository, including linked worktrees, or the working directory. Sessions without a useful path go under **Unassigned**. Subagents inherit the parent’s placement. Two conversations with similar titles may belong to one actual project if the provider places both there.
+
+## Agents and tabs
+
+- Click a Codex or Claude session to open it by ID. **ⓘ** opens local details, matched processes, activity and parent or child navigation. Press **⌥⌘I** to toggle the inspector. Right-click for the session ID or an available link.
+- Identity comes from provider IDs. Repeated titles get an ID suffix. Internal Guardian reviews and archived sessions are omitted. These filters never delete history. Codex uses its thread link. Claude Desktop uses the saved local session ID associated with each CLI UUID. For CLI-only logs the app tries [Claude’s Desktop resume command](https://code.claude.com/docs/en/desktop) with that UUID. Connectivity, sign-in or a busy session can prevent loading. The local Claude inspector remains available.
+- **Pickle** opens with **⌘5**. Click **Open Pickle** to launch or focus the installed app. Agent Control shows whether Pickle is running and the measured CPU and memory of its process tree. **Change…** assigns it to a project. It starts under **Unassigned**. App activity is separate from conversation activity and is excluded from the active session count. Pickle chat data and individual tasks are unavailable.
+- **Aside** opens with **⌘4**. Select one tab or use ⌘-click for multiple tabs, then choose **Assign to Session**. Click the arrow next to a tab, or double-click the tab to focus it in Aside. **Use Detected Session** removes a manual override. **⌘R** refreshes. Groups live in Agent Control and do not move browser tabs.
+- Automatic Aside matches use an exact session link or an unambiguous tab ID from a supported tool call in the latest 64 KiB of a session log. Unmatched tabs stay under **Unassigned**. Similar titles never establish ownership. The app calls the installed Aside CLI locally and keeps manual tab and session ID pairs until the tab disappears from a successful refresh.
+
+## System tools
+
+- **System usage** appears below the tree and table. Click **Inspect Preview** when the memory warning appears to review the largest server. The menu bar and graph count working sessions including subagents.
+- **Previews** lists detected Next.js listeners in order of memory use. Search by port or PID. **Idle candidates** means no observed clients, less than 1% CPU and a process age of at least 30 minutes. Review the project and owner before stopping a preview. A disconnected browser or another task may still need it.
+- **Docker** lists running and paused containers and finds local images with no container references. The view uses Docker Desktop’s local Unix socket. Select a container and click **Check Clients** to count other PostgreSQL clients with a read-only query. A count is a point-in-time observation. No database contents are displayed.
+- **Build Queue** runs `npm run build` and `npm run test` from trusted project folders in CI mode, including their npm lifecycle scripts. One job runs at a time by default. The optional pressure check holds launches when macOS reports critical memory pressure or the number of busy build and test workers reaches the selected limit. Workers are treated as busy during their first 15 seconds or when using at least 3% of a core. Work launched by other apps is observed only. An individual job can spawn multiple workers. The queue displays exit status and discards output.
+- **Settings** controls refresh speed and optional macOS notifications. Notification titles can include a session name. The dashboard refreshes every four seconds by default and samples at most every ten seconds in the background. Use **⌘R** for a manual refresh.
+
+## What needs confirmation
+
+Monitoring starts with all cleanup and restart rules off. Rules and queued jobs are kept in memory. Leave the app running until jobs finish. Pausing monitoring also pauses automatic actions and queue launches. Jobs already running continue.
+
+**Restart when idle** applies to recognized Next.js development servers with a supported, user-owned config file. The app waits for two minutes of low CPU, no active matched sessions and zero observed clients on all detected Next.js listeners sharing the directory. It verifies the process identity and connections again and updates only the modification time of the config. Other watchers in that folder may react. A replacement process on the original port confirms the restart. If no replacement is detected within 40 seconds, check the terminal. Use **Cancel restart** before it triggers to disarm it.
+
+**Stop** sends SIGTERM to one preview after rechecking its process ID, start time, listener and connections. **Auto-stop** is opt-in per preview. It requires an identified Codex session with a completion event since that server started, no detected active child session, and at least 15 minutes of sampled idle eligibility. Use **Disarm** to cancel. The app cannot guarantee that a new client will not connect between checks.
+
+**Pause** suspends a PostgreSQL container after a fresh zero-client check. **Resume** restores it. Pausing can interrupt future connections and retains RAM. Containers marked **Auto-removes on stop** may lose data when stopped elsewhere. The app never stops, merges or deletes databases. Sharing a PostgreSQL instance across projects requires checking the schemas, credentials, version, persistence requirements and test isolation first.
+
+**Remove Image** in **Unused Images** rechecks the image against all containers including stopped ones, then asks Docker to remove just the selected image without force or parent pruning. Shared layers mean the space recovered may be smaller than the image size. Images may need to be downloaded or rebuilt. No volume or VM cleanup is performed.
+
+## Data and accuracy
+
+The app reads the local Codex SQLite index, the project names and membership settings in Codex, Claude Desktop’s session metadata and up to 256 KiB from the tail of changed event logs. When Desktop metadata is unavailable it also checks the first and last 64 KiB of a Claude log for its title and project. It considers up to 100 recent main Codex sessions, 75 recent Codex subagents, indexed sessions linked to running processes and up to 40 unarchived Claude Code logs from the past week. Session names may include user text. The app keeps activity categories in memory and saves only preferences, including local task names, project names, assignments and tab links. It has no cloud backend or telemetry. It does not install shell hooks, login items or daemons. Projects you choose to run have their own permissions and network behavior.
+
+Session status is inferred from observed events. Work with no log updates for 150 seconds can appear quiet. A waiting state expires after two hours of silence. A local format change may affect detection. Process attribution relies on validated session identifiers and process ancestry. Unmatched processes stay out of session totals. A dash means there is no measured footprint. CPU is per core for processes and sessions. System CPU is normalized across all cores. App memory is the process footprint including compressed pages. Global memory is estimated from macOS counters and can differ from Activity Monitor.
+
+## Build and test
+
+With Apple’s developer tools installed, run these commands from this directory.
+
+```sh
+./build.sh
+open ".build/Agent Control.app"
+```
+
+The build generates the icon, compiles SwiftUI and a native C sampler, links the system SQLite library and verifies an ad hoc signature for local use. No package download is required. Docker controls expect `/usr/local/bin/docker` and the `desktop-linux` context. The build queue looks for npm on the Homebrew and system paths.
+
+Run `bash Tests/test.sh /absolute/path/to/node_modules` with a trusted local Next.js 16 project containing React and React DOM. The test uses a disposable localhost project, verifies the connection guards, observes a restart, compares config contents, stops the fixture and checks queue behavior. It does not change real servers or containers. After a build, `bash Tests/preview.sh .build/Projects.png` renders the project view using synthetic sessions.
+
+Run `bash Tests/sessions.sh` for the hierarchy, filters, navigation and deletion safeguards. Optional flags include `--codex-fixture` for generated records in an isolated Codex home, `--trash-fixture` to move and restore generated Claude files via macOS Trash, and `--local` to check live session metadata and Aside tabs read-only.
+
+Run `bash Tests/docker.sh` to simulate PostgreSQL checks, pause and resume, and unused-image selection. This test uses a private fake CLI and never contacts Docker.
