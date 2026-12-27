@@ -3,7 +3,7 @@ import SwiftUI
 
 // Use installed art at runtime so a provider can update its own logo.
 enum Marks {
-    private static func app(_ name: String) -> NSImage? {
+    static func app(_ name: String) -> NSImage? {
         for base in ["/Applications", home.appendingPathComponent("Applications").path] {
             let path = base + "/" + name + ".app"
             if FileManager.default.fileExists(atPath: path) {

@@ -70,11 +70,44 @@ import SwiftUI
         store.cpu = [20, 24, 21, 30, 23, 51, 52, 27, 29, 38]
         store.concurrency = [1, 1, 2, 3, 2, 3, 3, 4, 4, 4]
         store.memory = [44, 45, 42, 43, 48, 50, 52, 51, 54, 52]
-        let rect = NSRect(x: 0, y: 0, width: 1010, height: 600)
+        let system = CommandLine.arguments.contains("--system")
+        if system {
+            func task(_ pid: Int32, _ name: String, _ raw: Double, _ memory: UInt64, parent: Int32 = 1)
+                -> Worker
+            {
+                Worker(
+                    pid: pid, parent: parent, kind: name == "VirtualMachine" ? 4 : 0, born: 100,
+                    ram: memory * mb, ticks: 0,
+                    port: 0, clients: 0, owner: "", name: name, cwd: "", cpu: raw)
+            }
+            state.cpu = 67.2
+            state.used = CommandLine.arguments.contains("--overlap") ? 18000 * mb : 24900 * mb
+            state.swap = 1536 * mb
+            state.compressed = 2048 * mb
+            var vm = task(401, "VirtualMachine", 385.2, 5280)
+            vm.dockerVM = true
+            state.all += [
+                vm, task(402, "com.docker.backend", 8.4, 198),
+                task(501, "Google Chrome", 76.4, 864),
+                task(502, "Google Chrome Helper", 162.3, 1750, parent: 501),
+                task(503, "Safari", 38.1, 490), task(588, "ffmpeg", 88.5, 640),
+            ]
+            state.systemWorkers = [task(700, "WindowServer", 120.2, 940), task(701, "mds", 8.4, 42)]
+            store.sample = state
+            store.page = .system
+            store.options.usageExpanded = ["browsers", "family:browsers:Google Chrome", "active"]
+            if CommandLine.arguments.contains("--memory") { store.options.usageSort = .memory }
+            if CommandLine.arguments.contains("--search") { store.query = "502" }
+        }
+        let rect = NSRect(
+            x: 0, y: 0, width: CommandLine.arguments.contains("--narrow") ? 650 : 1010,
+            height: system ? 760 : 600)
         let window = NSWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
         window.colorSpace = .sRGB
         let view = NSHostingView(
-            rootView: SessionTable(store: store).background(Color(nsColor: .windowBackgroundColor))
+            rootView: Group {
+                if system { SystemUsagePage(store: store) } else { SessionTable(store: store) }
+            }.background(Color(nsColor: .windowBackgroundColor))
                 .preferredColorScheme(.dark))
         window.contentView = view
         view.frame = rect

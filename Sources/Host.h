@@ -2,7 +2,7 @@
 #include <sqlite3.h>
 #include <stdint.h>
 typedef struct {
-    int pid, parent, kind, port, clients, viaDev;
+    int pid, parent, kind, port, clients, viaDev, dockerVM, measured;
     uint64_t born, bytes, ns;
     char ident[64], name[64], cwd[1024];
 } ACRow;

@@ -154,6 +154,24 @@ static void ports(ACRow *r) {
         r->clients = -1;
     free(fds);
 }
+// A generic Apple VM can also be Windows or another guest. Only return a
+// boolean from this check. No disk paths are passed to the interface.
+static int docker_vm(int pid) {
+    struct proc_fdinfo files[512];
+    int n = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, files, sizeof(files));
+    for (int i = 0; i < n / (int)sizeof(*files); i++) {
+        if (files[i].proc_fdtype != PROX_FDTYPE_VNODE)
+            continue;
+        struct vnode_fdinfowithpath f = {0};
+        if (proc_pidfdinfo(pid, files[i].proc_fd, PROC_PIDFDVNODEPATHINFO, &f, sizeof(f)) != sizeof(f))
+            continue;
+        const char *path = f.pvip.vip_path;
+        const char *file = strrchr(path, '/');
+        if (file && (!strcmp(file, "/Docker.raw") || !strcmp(file, "/Docker.qcow2")))
+            return 1;
+    }
+    return 0;
+}
 static int row(int pid, ACRow *r) {
     struct proc_bsdinfo b = {0};
     if (pid <= 1 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &b, sizeof(b)) != sizeof(b) ||
@@ -192,6 +210,7 @@ static int row(int pid, ACRow *r) {
         mach_timebase_info(&t);
         r->ns = (uint64_t)((long double)(ru.ri_user_time + ru.ri_system_time) * t.numer / t.denom);
         r->bytes = ru.ri_phys_footprint;
+        r->measured = 1;
     }
     return 1;
 }
@@ -202,6 +221,8 @@ int ac_rows(ACRow *rows, int limit) {
         ACRow r = {0};
         if (!row(ids[j], &r))
             continue;
+        if (r.kind == 4)
+            r.dockerVM = docker_vm(r.pid);
         rows[n++] = r;
     }
     return n;

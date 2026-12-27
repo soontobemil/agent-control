@@ -13,7 +13,7 @@ finish(){
 trap finish EXIT
 mkdir -p .build/modules "$tmp/pages" "$tmp/node_modules"
 clang -O2 -c Sources/Host.c -o .build/host.o
-swiftc -swift-version 5 -parse-as-library -module-cache-path .build/modules -import-objc-header Sources/Host.h Sources/{Aside,SessionDeletion,Controls,Design,Hierarchy,Icons,Inspector,Pages,Store,Sampler}.swift Tests/ControlTests.swift .build/host.o -lsqlite3 -o .build/control-test
+swiftc -swift-version 5 -parse-as-library -module-cache-path .build/modules -import-objc-header Sources/Host.h Sources/{Aside,SessionDeletion,Controls,Design,SystemUsage,Hierarchy,Icons,Inspector,Pages,Store,Sampler}.swift Tests/ControlTests.swift .build/host.o -lsqlite3 -o .build/control-test
 for lib in next react react-dom; do ln -s "$deps/$lib" "$tmp/node_modules/$lib"; done
 echo '{"name":"ac-disposable","version":"0.0.1","scripts":{"test":"node -e \"console.log(123)\"","build":"echo ok"}}' >"$tmp/package.json"
 echo 'module.exports = {}' > "$tmp/next.config.js"

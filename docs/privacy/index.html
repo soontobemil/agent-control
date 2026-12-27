@@ -76,9 +76,11 @@
         <h2>Which sessions appear in Agent Control?</h2>
         <dl>
           <dt>Codex</dt>
-          <dd>Agent Control 1.9.2 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
+          <dd>Agent Control 1.10 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
           <dt>Claude Code</dt>
           <dd>The monitor checks <code>~/.claude/projects</code> for up to 40 recent, unarchived session logs modified within the past seven days. It uses matching Claude Desktop session metadata when available. Ordinary Claude chats are outside the scope of this view.</dd>
+          <dt>System Usage</dt>
+          <dd>The tree groups local processes and running apps. While this view is selected, the app also reads macOS process names, IDs, start times, CPU time and resident memory using <code>ps</code> without command arguments. It uses service accounts for the macOS branch and discards other login accounts. The sampler checks whether an Apple virtual machine has a Docker disk open. Only the match result is used. These measurements stay in memory.</dd>
           <dt>Local processes</dt>
           <dd>The native sampler checks process data for workload types and session identifiers. It reports matched processes, memory, CPU activity, and observed ports and connection counts for Next.js previews. <a href="../monitoring/#attribution">How resource attribution works</a></dd>
         </dl>
@@ -111,7 +113,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.9.2 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.10 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>

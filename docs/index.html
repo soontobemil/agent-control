@@ -64,9 +64,9 @@
         "description": "Agent Control is a Mac menu bar app that groups AI coding agents by project. Find sessions waiting for input and see which local processes are using CPU and memory.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 14.0 or later",
-        "softwareVersion": "1.9.2",
+        "softwareVersion": "1.10",
         "license": "https://github.com/soontobemil/agent-control/blob/main/LICENSE",
-        "downloadUrl": "https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg",
+        "downloadUrl": "https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg",
         "installUrl": "https://soontobemil.github.io/agent-control/#install",
         "screenshot": "https://soontobemil.github.io/agent-control/Projects.png?v=54215eb799",
         "image": "https://soontobemil.github.io/agent-control/agent-control.png?v=c024e6350f",
@@ -117,7 +117,7 @@
       <a href="./monitoring/">Monitoring</a>
       <a href="./privacy/">Privacy</a>
       <a lang="ko" hreflang="ko" href="./ko/">한국어</a>
-      <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg><span class="wide">Download for Mac</span><span class="small">Download</span></a>
+      <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg><span class="wide">Download for Mac</span><span class="small">Download</span></a>
     </nav>
   </header>
   <main id="main">
@@ -175,17 +175,17 @@
     <div class="content">
       <section id="install">
         <h2>Install Agent Control on your Mac</h2>
-        <p>Agent Control 1.9.2 is free and open source. One download works on Apple silicon and Intel Macs running macOS 14 Sonoma or later. No Xcode required.</p>
+        <p>Agent Control 1.10 is free and open source. One download works on Apple silicon and Intel Macs running macOS 14 Sonoma or later. No Xcode required.</p>
         <div class="release">
-          <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg>Download for Mac</a>
-          <span>1.9.2 · DMG · 3.3 MB</span>
+          <a class="download" href="https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3.5h14V13"/></svg>Download for Mac</a>
+          <span>1.10 · DMG · 3.5 MB</span>
         </div>
         <ol>
           <li>Open the downloaded <strong>.dmg</strong> and drag <strong>Agent Control</strong> to <strong>Applications</strong>.</li>
           <li>Open Agent Control from Applications. Closing the window keeps it in your menu bar.</li>
         </ol>
         <p class="note"><strong>First launch</strong> · This build is ad hoc signed and hasn’t been notarized by Apple. macOS may block it. If you trust the source and have verified the file, see <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a> on the app-specific <strong>Open Anyway</strong> option in System Settings → Privacy &amp; Security.</p>
-        <p class="sources"><a href="https://github.com/soontobemil/agent-control/releases/tag/v1.9.2">Release notes</a> · <a href="https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg.sha256">SHA-256 checksum</a></p>
+        <p class="sources"><a href="https://github.com/soontobemil/agent-control/releases/tag/v1.10">Release notes</a> · <a href="https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg.sha256">SHA-256 checksum</a></p>
         <p>Start a local Codex or Claude Code session under the same Mac account. Press <kbd>⌘1</kbd> to see your projects.</p>
         <details>
           <summary>Build from source</summary>
@@ -195,6 +195,11 @@ cd agent-control
 ./build.sh
 open ".build/Agent Control.app"</code></pre>
         </details>
+      </section>
+      <section id="system-usage">
+        <h2>Where is the rest of my CPU and memory going?</h2>
+        <p>Press <kbd>⌘6</kbd> for <strong>System Usage</strong>. Expand projects, browsers, Docker and macOS services to see which processes are busy. Sort by CPU or memory, or search for a PID.</p>
+        <p><a href="./monitoring/#system-usage">See the whole-Mac resource tree →</a></p>
       </section>
       <section id="projects">
         <h2>Find the right coding session</h2>
@@ -231,7 +236,7 @@ open ".build/Agent Control.app"</code></pre>
     </div>
   </main>
   <footer>
-    <span>Agent Control 1.9.2 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.10 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="./llms.txt">Docs index</a></span>
   </footer>
 </body>

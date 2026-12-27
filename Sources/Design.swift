@@ -94,6 +94,9 @@ struct MacStatus: View {
             }
             History(values: store.memory, tint: s.pressure > 1 ? .orange : .green)
             Spacer(minLength: 0)
+            Button(ui("System Usage"), systemImage: "gauge.with.dots.needle.67percent") {
+                store.go(.system)
+            }.labelStyle(.iconOnly).buttonStyle(.borderless).help(ui("System Usage") + " (⌘6)")
             if store.zoom != 100 {
                 Button("\(store.zoom)%") { store.changeZoom(0) }.help(ui("Reset zoom")).controlSize(.small)
             }

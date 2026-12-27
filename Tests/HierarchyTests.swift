@@ -3,6 +3,11 @@ import SwiftUI
 
 @main struct HierarchyTests {
     static func main() throws {
+        SystemUsageTests.run()
+        if CommandLine.arguments.contains("--usage-live") {
+            SystemUsageTests.live()
+            return
+        }
         precondition(elapsed(172800 + 3600) == (Language.current == .ko ? "2일 1시간" : "2d 1h"))
         try SessionDeletionTests.run()
         if CommandLine.arguments.contains("--codex-fixture") { try CodexDeletionTests.run() }

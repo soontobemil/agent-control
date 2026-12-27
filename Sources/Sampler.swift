@@ -41,6 +41,7 @@ struct Worker: Identifiable, Hashable {
     let pid: Int32, parent: Int32, kind: Int32, born: UInt64, ram: UInt64, ticks: UInt64, port: Int32,
         clients: Int32
     var owner: String, name: String, cwd: String, cpu: Double = 0, isDev = false, inherited = false
+    var dockerVM = false, measured = true, cpuMeasured = true
     var id: String { "\(pid):\(born)" }
     var started: Double { Double(born) / 1e6 }
     var since: Double { Date().timeIntervalSince1970 - started }
@@ -142,6 +143,7 @@ struct Sample {
     var stamp = Date.distantPast, cpu = 0.0, total: UInt64 = 0, used: UInt64 = 0, swap: UInt64 = 0,
         compressed: UInt64 = 0
     var pressure: Int32 = 0, freeDisk: UInt64 = 0
+    var systemWorkers: [Worker] = []
     var all: [Worker] = [], sessions: [Session] = [], notice = ""
     var servers: [Worker] { all.filter { $0.kind == 1 && $0.port > 0 }.sorted { $0.ram > $1.ram } }
     var heavy: [Worker] { all.filter { $0.kind == 2 || $0.kind == 3 }.sorted { $0.cpu > $1.cpu } }
@@ -163,6 +165,58 @@ struct Sample {
         }
     }
 }
+// System service accounts generally deny proc_pid_rusage. Only while System
+// Usage is open, read macOS's public counters without command-line arguments.
+// Service records never enter session matching or process controls.
+struct ServiceSampler {
+    private var previous = [Int32: Worker]()
+    private var last = 0.0
+
+    mutating func sample(at uptime: Double) -> [Worker] {
+        let process = Process()
+        let pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/ps")
+        process.arguments = ["-Aco", "uid=,pid=,ppid=,lstart=,time=,rss=,comm="]
+        process.environment = ["LC_ALL": "C"]
+        process.standardInput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        process.standardOutput = pipe
+        do { try process.run() } catch { return [] }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { return [] }
+        return read(String(decoding: data, as: UTF8.self), at: uptime)
+    }
+
+    mutating func read(_ text: String, at uptime: Double) -> [Worker] {
+        var current = [Int32: Worker]()
+        for line in text.split(separator: "\n") {
+            let fields = line.split(maxSplits: 10, whereSeparator: \.isWhitespace)
+            guard fields.count == 11, let uid = UInt32(fields[0]), uid < 500, uid != getuid(),
+                  let pid = Int32(fields[1]), pid > 0, let parent = Int32(fields[2]),
+                  let rss = UInt64(fields[9]) else { continue }
+            // Darwin ps formats cumulative CPU time as minutes:seconds.hundredths.
+            let clock = fields[8].split(separator: ":")
+            guard clock.count == 2, let minutes = UInt64(clock[0]),
+                  let seconds = Double(clock[1]), seconds >= 0, seconds < 60 else { continue }
+            let ticks = minutes * 60_000_000_000 + UInt64((seconds * 1e9).rounded())
+            let born = UInt64(bitPattern: Int64(fields[3...7].joined(separator: " ").hashValue))
+            var w = Worker(pid: pid, parent: parent, kind: 0, born: born, ram: rss * 1024,
+                ticks: ticks, port: 0, clients: 0, owner: "", name: String(fields[10]), cwd: "",
+                cpuMeasured: false)
+            if let old = previous[pid], old.born == born, old.name == w.name,
+               ticks >= old.ticks, uptime > last {
+                w.cpu = Double(ticks - old.ticks) / 1e7 / (uptime - last)
+                w.cpuMeasured = true
+            }
+            current[pid] = w
+        }
+        previous = current
+        last = uptime
+        return Array(current.values)
+    }
+}
+
 final class Sampler {
     private var previous: [Int32: Worker] = [:]
     private var lastTime: Double = 0
@@ -172,7 +226,8 @@ final class Sampler {
     private let simple = ISO8601DateFormatter()
     init() { iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds] }
 
-    func sample() -> Sample {
+    private var serviceSampler = ServiceSampler()
+    func sample(includeServices: Bool = false) -> Sample {
         var s = Sample()
         let g = ac_gauge()
         let up = ProcessInfo.processInfo.systemUptime
@@ -196,8 +251,10 @@ final class Sampler {
             var w = Worker(
                 pid: a.pid, parent: a.parent, kind: a.kind, born: a.born, ram: a.bytes, ticks: a.ns,
                 port: a.port, clients: a.clients, owner: cstring(&a.ident).lowercased(), name: cstring(&a.name),
-                cwd: cstring(&a.cwd))
-            if let old = previous[w.pid], old.born == w.born, w.ticks >= old.ticks {
+                cwd: cstring(&a.cwd), dockerVM: a.dockerVM != 0,
+                measured: a.measured != 0, cpuMeasured: false)
+            if w.measured, let old = previous[w.pid], old.measured, old.born == w.born, w.ticks >= old.ticks {
+                w.cpuMeasured = true
                 w.cpu = Double(w.ticks - old.ticks) / 1e7 / max(0.1, up - lastTime)
             }
             result[w.pid] = w
@@ -219,6 +276,11 @@ final class Sampler {
             }
             if !w.owner.isEmpty { grouped[w.owner, default: []].append(w) }
             s.all.append(w)
+        }
+        if includeServices {
+            s.systemWorkers = serviceSampler.sample(at: up)
+        } else {
+            serviceSampler = ServiceSampler()
         }
         s.pickle = PickleActivity.read(s.all)
         s.sessions = Self.distinct(codex(Set(grouped.keys), notice: &s.notice) + claude())

@@ -143,6 +143,14 @@ for url, page in pages.items():
 for file in (SITE / "llms.txt", SITE / "Guide.md", ROOT / "README.md"):
     for link in re.findall(r"\]\((https://[^)]+)\)", file.read_text(encoding="utf-8")):
         check_link(HOME, link)
+usage = (SITE / "System-Usage.png").read_bytes()
+assert int.from_bytes(usage[16:20], "big") == 1010 and int.from_bytes(usage[20:24], "big") == 760
+assert asset_url("System-Usage.png") in {
+    urljoin(HOME + "monitoring/", link) for link in pages[HOME + "monitoring/"].links
+}
+for url in (HOME, HOME + "ko/"):
+    assert HOME + "monitoring/#system-usage" in [urljoin(url, link) for link in pages[url].links]
+
 demo = (SITE / "demo.js").read_text(encoding="utf-8")
 for forbidden in ("window.openai", "Tweak", "fetch(", "XMLHttpRequest", "WebSocket", "localStorage"):
     assert forbidden not in demo, forbidden

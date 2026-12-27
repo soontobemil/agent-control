@@ -326,3 +326,5 @@
 "A preview in this directory is busy." = "이 폴더에 사용 중인 미리보기 서버가 있습니다.";
 "Passed" = "성공";
 "Launch failed" = "실행 실패";
+
+"System Usage" = "시스템 사용량";

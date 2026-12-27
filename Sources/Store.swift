@@ -4,6 +4,7 @@ import UserNotifications
 
 enum Page: String, CaseIterable, Identifiable {
     case sessions = "Projects"
+    case system = "System Usage"
     case pickle = "Pickle"
     case working = "Active"
     case attention = "Needs Input"
@@ -17,12 +18,13 @@ enum Page: String, CaseIterable, Identifiable {
     case settings = "Settings"
     var id: String { rawValue }
     var isSession: Bool {
-        self != .pickle && self != .aside && self != .previews && self != .docker && self != .jobs
+        self != .system && self != .pickle && self != .aside && self != .previews && self != .docker && self != .jobs
             && self != .settings
     }
     var icon: String {
         switch self {
         case .sessions: return "folder"
+        case .system: return "gauge.with.dots.needle.67percent"
         case .pickle: return "app"
         case .working: return "play.circle"
         case .attention: return "hand.raised"
@@ -173,6 +175,9 @@ struct PageOptions {
     var dockerCategory = 0
     var dockerContainer: String?, dockerImage: String?
     var treeAnchor: String?
+    var usageExpanded = Set<String>()
+    var usageSort = ProjectSort.cpu
+    var usageAscending = false
 }
 private struct Visit {
     let page: Page
@@ -184,7 +189,10 @@ private struct Visit {
 }
 final class Store: ObservableObject {
     @Published var language = Language.current {
-        didSet { UserDefaults.standard.set(language.rawValue, forKey: "interfaceLanguage") }
+        didSet {
+            cachedUsage = nil
+            UserDefaults.standard.set(language.rawValue, forKey: "interfaceLanguage")
+        }
     }
     @Published var options = PageOptions() {
         didSet { if oldValue.projectFilter != options.projectFilter { cachedForest = nil } }
@@ -224,6 +232,7 @@ final class Store: ObservableObject {
     {
         didSet {
             cachedForest = nil
+            cachedUsage = nil
             if let data = try? JSONEncoder().encode(projectLinks) {
                 UserDefaults.standard.set(data, forKey: "projectLinks")
             }
@@ -350,7 +359,22 @@ final class Store: ObservableObject {
     @Published var collapsed = Set<String>()
     @Published var expanded = Set<String>()
     @Published var activeOnly = false { didSet { cachedForest = nil } }
-    @Published var sample = Sample() { didSet { cachedForest = nil } }
+    @Published var sample = Sample() {
+        didSet {
+            cachedForest = nil
+            cachedUsage = nil
+        }
+    }
+    private var cachedUsage: UsageTree?
+    var usageTree: UsageTree {
+        if let cachedUsage { return cachedUsage }
+        let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
+        let names = Dictionary(apps.map { ($0.processIdentifier, $0.localizedName ?? "") },
+                               uniquingKeysWith: { a, _ in a })
+        let result = UsageTree(sample, links: projectLinks, apps: names)
+        cachedUsage = result
+        return result
+    }
     @Published var dock = DockerState()
     @Published var selection: String?
     @Published var query = "" { didSet { cachedForest = nil } }
@@ -478,6 +502,7 @@ final class Store: ObservableObject {
         refreshPage()
     }
     private func refreshPage() {
+        if page == .system && !paused { refresh() }
         if page == .aside { refreshTabs() }
         if page == .docker { refreshDocker() }
     }
@@ -501,8 +526,8 @@ final class Store: ObservableObject {
         refreshPage()
     }
     func inspect(_ s: Session) {
-        if !(tree && page.isSession && forest.matches.contains(s.id))
-            && !visible.contains(where: { $0.id == s.id })
+        if !page.isSession
+            || (!(tree && forest.matches.contains(s.id)) && !visible.contains(where: { $0.id == s.id }))
         {
             go(.sessions)
         } else if showInspector, let previous = selected, previous.id != s.id {
@@ -673,9 +698,10 @@ final class Store: ObservableObject {
         guard !scanning else { return }
         scanning = true
         lastTick = Date()
+        let services = page == .system
         work.async { [weak self] in
             guard let self = self else { return }
-            let fresh = self.sampler.sample()
+            let fresh = self.sampler.sample(includeServices: services)
             DispatchQueue.main.async { self.accept(fresh) }
         }
     }

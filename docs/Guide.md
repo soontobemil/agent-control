@@ -2,7 +2,7 @@
 
 A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The number beside the terminal face in the menu bar shows how many sessions and subagents appear to be working. Click the face to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
 
-[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
+[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ## 언어와 미리보기 서버
 
@@ -27,6 +27,16 @@ Choose **Settings → Language → English** to switch languages. Right-click a 
 Use the **‹** and **›** toolbar buttons, **⌘[** and **⌘]**, or **Sessions → Back / Forward**. When you visit **Previews** from a session, Back restores your previous filters, search, expanded branches, layout and inspector. Forward returns to the selected preview. Visiting a different page after going back starts a new path. Agent Control keeps the last 50 visits in memory until quit.
 
 In **Previews**, click the session name beside the folder icon to reveal its project and details inside Agent Control. The **↗** icon opens the original conversation in its provider app. Back and Forward stay within Agent Control. They never restart or stop servers. When a selected server disappears, select a current server before taking action.
+
+## System Usage
+
+Press **⌘6**, select **System Usage**, or use the gauge beside the CPU and memory graphs. **⌘[** returns to the previous view. The two top bars show total CPU usage and physical memory in use. Idle CPU and available RAM are shown separately. Compressed memory and swap are shown for context, so do not add them to RAM usage.
+
+Expand a group to see its processes and PIDs. Open a project, then a session, to see the workers assigned to it. The arrow beside a session opens its details in Projects. Sessions with a matched process appear under Active or Inactive according to their activity, so one project can appear in both. Each process contributes to just one branch. A group already includes its children.
+
+Click **CPU** or **Memory** to sort each level. Click again to reverse. Search by app, project, session, process name or PID. Search reveals matching branches while keeping the group totals for context. Pause freezes the current readings.
+
+App memory uses process footprint. System services use resident memory. Shared, compressed or swapped pages can make the sum exceed the Mac total. **Unattributed** includes unmeasured activity such as kernel work and processes that start or stop between samples. **Measurement difference** is shown if a correction is negative. Click the information button for details. A dash means a counter is unavailable or needs another sample. CPU uses all logical cores first and the raw per-core value underneath. Memory percentages use installed RAM.
 
 ## Filter Projects by activity or usage
 

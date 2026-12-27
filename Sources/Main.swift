@@ -26,6 +26,7 @@ struct Sidebar: View {
             selection: Binding<Page?>(
                 get: { store.page }, set: { if let p = $0, store.page != p { store.go(p) } })
         ) {
+            item(.system)
             Section(ui("Sessions")) {
                 item(
                     .sessions,
@@ -70,6 +71,7 @@ struct Dashboard: View {
     @ObservedObject var store: Store
     private var searchPrompt: String {
         switch store.page {
+        case .system: return bilingual("Search apps, projects or PID", "앱, 프로젝트 또는 PID 검색")
         case .aside: return ui("Search tabs")
         case .docker: return ui("Search Docker")
         case .previews: return ui("Search servers")
@@ -78,6 +80,7 @@ struct Dashboard: View {
     }
     @ViewBuilder private var content: some View {
         switch store.page {
+        case .system: SystemUsagePage(store: store)
         case .pickle: PicklePage(store: store)
         case .aside: AsidePage(store: store)
         case .previews: Previews(store: store)
@@ -240,6 +243,7 @@ struct AppMenu: View {
             }
         }
         Divider()
+        Button(ui("System Usage")) { show(.system) }
         Button(ui("Active Sessions")) { show(.working) }
         Button(ui("Open Pickle")) { store.openPickle() }
         Button(ui("Aside Tabs")) { show(.aside) }
@@ -279,6 +283,7 @@ struct AgentControl: App {
                 }.keyboardShortcut("3")
                 Button(ui("Aside Tabs")) { store.go(.aside) }.keyboardShortcut("4")
                 Button("Pickle") { store.go(.pickle) }.keyboardShortcut("5")
+                Button(ui("System Usage")) { store.go(.system) }.keyboardShortcut("6")
             }
             CommandGroup(after: .toolbar) {
                 Button(ui("Zoom In")) { store.changeZoom(10) }.keyboardShortcut("=").disabled(store.zoom >= 150)

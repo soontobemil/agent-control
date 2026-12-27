@@ -82,6 +82,16 @@
           <li><strong>Combine conditions.</strong> Match Any accepts either resource threshold. Match All requires both. The activity filter applies in both modes.</li>
         </ul>
       </section>
+      <section id="system-usage">
+        <h2>Why don’t my active sessions add up to the whole Mac?</h2>
+        <p>Active shows only matched workers for sessions that are working or waiting for input. Open <strong>System Usage</strong> with <kbd>⌘6</kbd> to see everything the sampler can measure, including a server left behind by a finished session, browser helpers, Docker and macOS services.</p>
+        <figure>
+          <div class="screen"><a href="../System-Usage.png"><img src="../System-Usage.png?v=b43d0e18e5" width="1010" height="760" alt="Whole-Mac CPU and memory with expanded project and browser branches down to individual processes"></a></div>
+          <figcaption>Example data. Each group includes its children. Each process counts once.</figcaption>
+        </figure>
+        <p>Click CPU or Memory to sort every level, expand a group or search by PID. The arrow beside a session opens its project details. The available RAM and idle CPU figures show the remaining capacity.</p>
+        <p>App footprints and resident memory for system services are different measures. Shared, compressed or swapped pages can make their sum exceed physical RAM in use. The final row shows the signed difference from macOS totals, including kernel work, inaccessible processes and timing differences.</p>
+      </section>
       <section id="example">
         <h2>How to read a project total</h2>
         <p>On this 18-core Mac, Riverbank uses 0.9% of the Mac’s CPU and 8.6 GB of memory. Its raw CPU adds up to 16.7% across the subagent (14.8%), the preview server (1.7%) and Claude Code (0.2%). The checkout task finished, but its Next.js server still uses 8.1 GB.</p>
@@ -94,7 +104,7 @@
       </section>
       <section id="attribution">
         <h2>Where do the CPU and RAM numbers come from?</h2>
-        <p>Agent Control samples processes owned by the current macOS user. It looks for valid session identifiers and follows process ancestry to associate workers with sessions. Click <strong>ⓘ</strong> to inspect the matched processes.</p>
+        <p>For session attribution, Agent Control samples processes owned by the current macOS user. It looks for valid session identifiers and follows process ancestry to associate workers with sessions. Click <strong>ⓘ</strong> to inspect the matched processes.</p>
         <h3>Why are there two CPU percentages?</h3>
         <p>The top number shows the share of all logical cores on a 0–100% scale. The smaller <strong>raw</strong> reading counts 100% per logical core, so it can exceed 100%. In the example above, rebuilding the search index uses 120.1% raw CPU, about 1.2 cores. Divide 120.1 by 18 to get 6.7% of the Mac. A 5% Mac CPU filter includes this session.</p>
         <h3>What does a dash mean?</h3>
@@ -114,7 +124,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.9.2 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.10 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>
