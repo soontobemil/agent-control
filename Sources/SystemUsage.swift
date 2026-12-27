@@ -212,7 +212,7 @@ struct UsageTree {
     }
 }
 
-private func memoryText(_ n: UInt64) -> String {
+func memoryText(_ n: UInt64) -> String {
     if n == 0 { return "0 MB" }
     if n < 1_048_576 { return "<1 MB" }
     return sizeText(n)
@@ -369,6 +369,13 @@ private struct UsageRow: View {
                 }
                 .buttonStyle(.borderless).help(ui("Show Details")).accessibilityLabel(ui("Show Details"))
             }
+            Button {
+                store.askAbout(node)
+            } label: {
+                Image(systemName: "text.bubble")
+            }.buttonStyle(.borderless).foregroundStyle(.secondary)
+                .help(bilingual("Ask about ", "질문하기 · ") + node.title)
+                .accessibilityLabel(bilingual("Ask about ", "질문하기 · ") + node.title)
             readings
         }.lineLimit(1).padding(.horizontal, 20).padding(.vertical, main ? 5 : 2)
             .background(main ? Color.secondary.opacity(0.045) : .clear)
@@ -477,6 +484,11 @@ struct SystemUsagePage: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
+                    Button {
+                        store.ask = AskSnapshot(sample: sample, ready: ready, groups: tree.groups)
+                    } label: {
+                        Label(bilingual("Ask about this Mac", "이 Mac에 질문하기"), systemImage: "text.bubble")
+                    }.buttonStyle(.borderless).disabled(sample.stamp == .distantPast)
                     column(.cpu, "CPU", width)
                     column(.memory, ui("Memory"), width + 22)
                 }.font(.callout).lineLimit(1).padding(.horizontal, 20).padding(.vertical, 9)

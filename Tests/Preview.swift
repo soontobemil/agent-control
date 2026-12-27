@@ -99,14 +99,17 @@ import SwiftUI
             if CommandLine.arguments.contains("--memory") { store.options.usageSort = .memory }
             if CommandLine.arguments.contains("--search") { store.query = "502" }
         }
+        let ask = CommandLine.arguments.contains("--ask")
         let rect = NSRect(
-            x: 0, y: 0, width: CommandLine.arguments.contains("--narrow") ? 650 : 1010,
-            height: system ? 760 : 600)
+            x: 0, y: 0, width: ask ? 548 : CommandLine.arguments.contains("--narrow") ? 650 : 1010,
+            height: ask ? 466 : system ? 760 : 600)
         let window = NSWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
         window.colorSpace = .sRGB
         let view = NSHostingView(
             rootView: Group {
-                if system { SystemUsagePage(store: store) } else { SessionTable(store: store) }
+                if ask {
+                    AskPanel(snapshot: AskSnapshot(sample: store.sample, ready: true, groups: store.usageTree.groups))
+                } else if system { SystemUsagePage(store: store) } else { SessionTable(store: store) }
             }.background(Color(nsColor: .windowBackgroundColor))
                 .preferredColorScheme(.dark))
         window.contentView = view

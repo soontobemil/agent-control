@@ -449,6 +449,9 @@ struct TreeLine: View {
                         .help(ui("Matched processes in this project, including previews"))
                 }.padding(.vertical, 9 * store.scale).contentShape(Rectangle())
             }.buttonStyle(.plain).help(p.id.hasPrefix("/") ? shortPath(p.id) : p.name)
+                .contextMenu {
+                    Button(bilingual("Ask about this project…", "이 프로젝트에 질문하기…")) { store.askAbout(p) }
+                }
         case .group(let name, let symbol, let count):
             Button(action: toggle) {
                 HStack(spacing: 8) {
@@ -542,6 +545,7 @@ struct TreeLine: View {
             .contextMenu {
                 Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
                 Button(ui("Show Details")) { store.inspect(s) }
+                Button(bilingual("Ask about this session…", "이 세션에 질문하기…")) { store.askAbout(s) }
                 Button(ui("Edit Task Name…")) { store.renaming = s }
                 if let link = s.route { Button(ui("Copy Session Link")) { store.copyLink(link) } }
                 Button(ui("Copy Session ID")) { store.copyID(s) }

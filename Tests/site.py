@@ -151,6 +151,13 @@ assert asset_url("System-Usage.png") in {
 for url in (HOME, HOME + "ko/"):
     assert HOME + "monitoring/#system-usage" in [urljoin(url, link) for link in pages[url].links]
 
+    assert HOME + "monitoring/#ask" in [urljoin(url, link) for link in pages[url].links]
+    assert "ask" in pages[url].ids
+assert "ask" in pages[HOME + "privacy/"].ids
+assert asset_url("Ask.png") in {
+    urljoin(HOME + "monitoring/", link) for link in pages[HOME + "monitoring/"].links
+}
+
 demo = (SITE / "demo.js").read_text(encoding="utf-8")
 for forbidden in ("window.openai", "Tweak", "fetch(", "XMLHttpRequest", "WebSocket", "localStorage"):
     assert forbidden not in demo, forbidden

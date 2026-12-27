@@ -238,6 +238,7 @@ final class Store: ObservableObject {
             }
         }
     }
+    @Published var ask: AskSnapshot?
     @Published var renaming: Session?
     private var taskNames =
         UserDefaults.standard.dictionary(forKey: "taskNames") as? [String: String] ?? [:]

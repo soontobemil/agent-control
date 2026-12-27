@@ -76,7 +76,7 @@
         <h2>Which sessions appear in Agent Control?</h2>
         <dl>
           <dt>Codex</dt>
-          <dd>Agent Control 1.10 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
+          <dd>Agent Control 1.11 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
           <dt>Claude Code</dt>
           <dd>The monitor checks <code>~/.claude/projects</code> for up to 40 recent, unarchived session logs modified within the past seven days. It uses matching Claude Desktop session metadata when available. Ordinary Claude chats are outside the scope of this view.</dd>
           <dt>System Usage</dt>
@@ -99,6 +99,13 @@
         <p>Opening a session can launch its provider app. Builds and tests run with your user permissions, including npm pre- and post-scripts. Those apps and scripts can access the network. Only run code you trust.</p>
         <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Store.swift">preferences and actions</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Aside.swift">Aside integration</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Controls.swift">server and Docker controls</a></p>
       </section>
+      <section id="ask">
+        <h2>What does Ask send to the model?</h2>
+        <p><strong>Model input</strong> previews the instructions, question and snapshot. Depending on the selection, the snapshot can include process or group names, CPU, memory, pressure, swap, session status, recent activity categories and process counts. Project and session display names are optional. Ask excludes transcripts, command arguments, working directories and environment variables. Check your question and any name you enable for sensitive text.</p>
+        <p>Apple runs on device. Selecting Ollama lists models on <code>127.0.0.1:11434</code>. Before submitting your prompt, Agent Control checks for local weight metadata, rejects cloud-backed aliases and refuses HTTP redirects. Use a trusted Ollama instance. Its logging and networking settings are independent of Agent Control.</p>
+        <p>Agent Control saves the model preference and keeps no question or answer history. Answers are plain text and cannot run commands or change your sessions.</p>
+        <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Ask.swift">snapshot and Apple model</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Ollama.swift">Ollama client</a></p>
+      </section>
       <section id="memory-history">
         <h2>Where is session memory history stored?</h2>
         <p>Agent Control keeps up to 30 minutes of measured memory samples in RAM for sessions with matched processes. This graph clears when you quit. The website demo uses fictional data and has no access to your sessions.</p>
@@ -113,7 +120,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.10 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.11 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>

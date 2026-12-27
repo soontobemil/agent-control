@@ -86,11 +86,27 @@
         <h2>Why don’t my active sessions add up to the whole Mac?</h2>
         <p>Active shows only matched workers for sessions that are working or waiting for input. Open <strong>System Usage</strong> with <kbd>⌘6</kbd> to see everything the sampler can measure, including a server left behind by a finished session, browser helpers, Docker and macOS services.</p>
         <figure>
-          <div class="screen"><a href="../System-Usage.png"><img src="../System-Usage.png?v=b43d0e18e5" width="1010" height="760" alt="Whole-Mac CPU and memory with expanded project and browser branches down to individual processes"></a></div>
+          <div class="screen"><a href="../System-Usage.png"><img src="../System-Usage.png?v=71350c6a34" width="1010" height="760" alt="Whole-Mac CPU and memory with expanded project and browser branches down to individual processes"></a></div>
           <figcaption>Example data. Each group includes its children. Each process counts once.</figcaption>
         </figure>
         <p>Click CPU or Memory to sort every level, expand a group or search by PID. The arrow beside a session opens its project details. The available RAM and idle CPU figures show the remaining capacity.</p>
         <p>App footprints and resident memory for system services are different measures. Shared, compressed or swapped pages can make their sum exceed physical RAM in use. The final row shows the signed difference from macOS totals, including kernel work, inaccessible processes and timing differences.</p>
+      </section>
+      <section id="ask">
+        <h2>How do I ask about a process or session?</h2>
+        <p>Press <kbd>⌘6</kbd> and choose <strong>Ask about this Mac</strong>, or click a row’s speech bubble. In Projects, right-click a project or open a session’s details. Select a suggested question or type your own, review <strong>Model input</strong>, then choose <strong>Ask</strong>.</p>
+        <figure>
+          <div class="screen" style="max-width:548px;margin-inline:auto"><a href="../Ask.png"><img src="../Ask.png?v=68c1eb643e" width="548" height="466" loading="lazy" alt="Ask panel with measured CPU and memory leaders, a question field and the Apple or Ollama model picker"></a></div>
+          <figcaption>Example readings with Apple selected. Model input shows the exact question and snapshot.</figcaption>
+        </figure>
+        <p>Try “Why is Mac CPU higher than Active projects?” or “What does this process usually do?” Ask uses one snapshot. Reopen the panel for new readings. Check the figures above the answer. A single sample cannot prove why a spike happened or whether a task is safe to stop.</p>
+        <dl>
+          <dt>Apple on device</dt>
+          <dd>The default option needs a compatible Apple silicon Mac running macOS 26 or later with Apple Intelligence enabled and its model ready.</dd>
+          <dt>Ollama with local weights</dt>
+          <dd>Start <a href="https://ollama.com/">Ollama</a> and install a local chat model. For example, run <code>ollama pull qwen3:4b</code> in Terminal. Choose Ollama in Ask, refresh the list and select your model. Agent Control never installs or downloads a model for you.</dd>
+        </dl>
+        <p><a href="../privacy/#ask">See what each model receives →</a></p>
       </section>
       <section id="example">
         <h2>How to read a project total</h2>
@@ -124,7 +140,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.10 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.11 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>

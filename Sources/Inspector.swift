@@ -106,6 +106,11 @@ struct Inspector: View {
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                         .accessibilityLabel(bilingual("Session actions", "세션 작업"))
                     }
+                    Button {
+                        store.askAbout(s)
+                    } label: {
+                        Label(bilingual("Ask about this session", "이 세션에 질문하기"), systemImage: "text.bubble")
+                    }.buttonStyle(.borderless)
                     Text(summary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if !s.workers.isEmpty {
                         Divider()

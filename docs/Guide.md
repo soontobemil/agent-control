@@ -2,7 +2,7 @@
 
 A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The number beside the terminal face in the menu bar shows how many sessions and subagents appear to be working. Click the face to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
 
-[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.10/Agent-Control-1.10-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
+[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.11/Agent-Control-1.11-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ## 언어와 미리보기 서버
 
@@ -37,6 +37,18 @@ Expand a group to see its processes and PIDs. Open a project, then a session, to
 Click **CPU** or **Memory** to sort each level. Click again to reverse. Search by app, project, session, process name or PID. Search reveals matching branches while keeping the group totals for context. Pause freezes the current readings.
 
 App memory uses process footprint. System services use resident memory. Shared, compressed or swapped pages can make the sum exceed the Mac total. **Unattributed** includes unmeasured activity such as kernel work and processes that start or stop between samples. **Measurement difference** is shown if a correction is negative. Click the information button for details. A dash means a counter is unavailable or needs another sample. CPU uses all logical cores first and the raw per-core value underneath. Memory percentages use installed RAM.
+
+## Ask about CPU, memory or a session
+
+Press **⌘6** and choose **Ask about this Mac**. Use a row’s speech bubble to focus on a process or group. In Projects, right-click a project or select a session and choose **Ask about this session**. Pick a shortcut or enter a question in English or Korean, then choose **Ask**. Try “Why is Mac CPU higher than Active projects?” or “What does WindowServer do?”
+
+Each question uses the same readings from the time you opened the panel. Close and reopen it to take a new snapshot. Compare the explanation with the measured figures. A single sample cannot prove the cause of a spike or whether a job is safe to stop. Answers are plain text. Ask cannot run commands, stop processes or delete sessions.
+
+- **Apple** uses the on-device model on compatible Apple silicon Macs with macOS 26 or later and Apple Intelligence ready. Source builds need a Swift SDK with Foundation Models to enable this option.
+- **Ollama** is optional. Start [Ollama](https://ollama.com/) and install a local text model of your choice. For example, run `ollama pull qwen3:4b` once in Terminal. Select **Ollama**, refresh and choose the model. Agent Control uses `127.0.0.1:11434` and checks for local weights before sending the question. It never downloads models automatically. Use a trusted local server and check its logging settings.
+- **Model input** shows the instructions, measurements, relevant group or process names, and your question. Project and session names are optional. Ask excludes transcript history, command arguments, environment variables and working directories. Review any text you type or opt into sharing. Agent Control remembers the provider and local model choice and keeps no Ask history.
+
+**한국어** · **⌘6 → 이 Mac에 질문하기**를 선택하거나 각 행의 말풍선을 누르세요. 프로젝트를 우클릭하거나 세션 상세 화면에서도 질문할 수 있습니다. **모델 입력**에서 전달할 내용을 확인하세요. 표시 이름은 선택 사항입니다. 최신 수치가 필요하면 창을 닫았다가 다시 여세요.
 
 ## Filter Projects by activity or usage
 
@@ -113,5 +125,7 @@ The build generates the icon, compiles SwiftUI and a native C sampler, links the
 Run `bash Tests/test.sh /absolute/path/to/node_modules` with a trusted local Next.js 16 project containing React and React DOM. The test uses a disposable localhost project, verifies the connection guards, observes a restart, compares config contents, stops the fixture and checks queue behavior. It does not change real servers or containers. After a build, `bash Tests/preview.sh .build/Projects.png` renders the project view using synthetic sessions.
 
 Run `bash Tests/sessions.sh` for the hierarchy, filters, navigation and deletion safeguards. Optional flags include `--codex-fixture` for generated records in an isolated Codex home, `--trash-fixture` to move and restore generated Claude files via macOS Trash, and `--local` to check live session metadata and Aside tabs read-only.
+
+Run `bash Tests/ask.sh` for synthetic snapshot and privacy checks. Add `--apple` to test real on-device responses. With Ollama stopped, `python3 Tests/ollama_fixture.py` starts a temporary loopback fixture and tests the compiled Ask client, including cloud alias rejection and redirect handling.
 
 Run `bash Tests/docker.sh` to simulate PostgreSQL checks, pause and resume, and unused-image selection. This test uses a private fake CLI and never contacts Docker.

@@ -242,6 +242,7 @@ struct SessionTable: View {
         .contextMenu {
             Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
             Button(ui("Show Details")) { store.inspect(s) }
+            Button(bilingual("Ask about this session…", "이 세션에 질문하기…")) { store.askAbout(s) }
             Button(ui("Edit Task Name…")) { store.renaming = s }
             if let route = s.route { Button(ui("Copy Session Link")) { store.copyLink(route) } }
             Button(ui("Copy Session ID")) { store.copyID(s) }
@@ -301,6 +302,7 @@ struct SessionTable: View {
             if let s = current.first(where: { ids.contains($0.id) }) {
                 Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
                 Button(ui("Show Details")) { store.inspect(s) }
+                Button(bilingual("Ask about this session…", "이 세션에 질문하기…")) { store.askAbout(s) }
                 Button(ui("Edit Task Name…")) { store.renaming = s }
                 if let route = s.route { Button(ui("Copy Session Link")) { store.copyLink(route) } }
                 Button(ui("Copy Session ID")) { store.copyID(s) }

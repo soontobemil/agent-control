@@ -196,6 +196,7 @@ struct Dashboard: View {
         .sheet(isPresented: Binding(get: { store.movingID != nil }, set: { if !$0 { store.movingID = nil } })) {
             if let id = store.movingID { NewProject(store: store, id: id) }
         }
+        .sheet(item: $store.ask) { snapshot in AskPanel(snapshot: snapshot) }
         .sheet(item: $store.renaming) { s in TaskNameEditor(store: store, session: s) }
         .sheet(item: $store.deletion) { plan in DeleteSessionSheet(store: store, plan: plan) }
         .alert(item: $store.confirm) { item in
