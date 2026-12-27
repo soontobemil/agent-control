@@ -67,6 +67,10 @@ class Page(HTMLParser):
             self.jsonld = False
 
 
+def asset_url(name):
+    return HOME + name + "?v=" + sha256((SITE / name).read_bytes()).hexdigest()[:10]
+
+
 def check_link(base, link):
     url = urljoin(base, link)
     path = urlsplit(url)
@@ -94,9 +98,15 @@ for file in SITE.rglob("index.html"):
 locations = ElementTree.parse(SITE / "sitemap.xml").findall(".//{*}loc")
 assert set(pages) == {loc.text for loc in locations}
 assert len(locations) == len(pages) == 4
-css_version = sha256((SITE / "site.css").read_bytes()).hexdigest()[:10]
+for name, size in (("agent-control.png", 256), ("favicon.png", 32)):
+    image = (SITE / name).read_bytes()
+    assert image[:8] == b"\x89PNG\r\n\x1a\n"
+    assert image[16:24] == size.to_bytes(4, "big") * 2, name
+
 for url, page in pages.items():
-    assert any(link.endswith("site.css?v=" + css_version) for link in page.links), css_version
+    assets = {urljoin(url, link) for link in page.links}
+    for name in ("site.css", "agent-control.png", "favicon.png"):
+        assert asset_url(name) in assets, (url, name)
     assert page.canonical == page.meta["og:url"] == url
     assert page.lang == ("ko" if url == HOME + "ko/" else "en")
     assert page.headings == 1 and page.meta["description"]
@@ -114,6 +124,7 @@ for url, page in pages.items():
         assert page.translations == {"en": HOME, "ko": HOME + "ko/", "x-default": HOME}
         app = next(n for n in page.graph if n["@type"] == "SoftwareApplication")
         assert app["softwareVersion"] == VERSION and app["sameAs"] == REPO
+        assert app["image"] == asset_url("agent-control.png")
         check_link(url, app["installUrl"])
         dmg = f"{REPO}/releases/download/v{VERSION}/Agent-Control-{VERSION}-universal.dmg"
         assert app["downloadUrl"] == dmg and page.links.count(dmg) == 2
