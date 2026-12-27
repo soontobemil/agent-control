@@ -1,0 +1,22 @@
+# Agent Control for macOS
+
+> Agent Control is an independent MIT-licensed Mac menu bar app for monitoring OpenAI Codex and Anthropic Claude Code sessions by project. It attributes local CPU and memory to matched processes and helps trace Next.js servers to the tasks that started them.
+
+Version 1.8 requires macOS 14 or later. Build from source using Xcode and its command line tools. The app supports English and Korean. Activity is inferred, and a missing process measurement is not proof that an agent has stopped. The app does not measure tokens, billing or cloud model resources.
+
+## Documentation
+
+- [Overview and installation](https://soontobemil.github.io/agent-control/): Requirements, build commands, integrations and common questions.
+- [CPU, RAM and preview server guide](https://soontobemil.github.io/agent-control/monitoring/): Filters, a worked example, subagents, ownership by port and limits of measurement.
+- [Data sources and privacy](https://soontobemil.github.io/agent-control/privacy/): Local records, session limits, activity status, preferences and deletion behavior.
+- [한국어 설치 및 사용 안내](https://soontobemil.github.io/agent-control/ko/): 프로젝트별 세션 확인, 미리보기 서버와 메모리 사용량, 삭제 시 주의사항.
+- [Full guide in Markdown](https://soontobemil.github.io/agent-control/Guide.md): Navigation, configuration, keyboard shortcuts, server rules, Docker and tests.
+
+## Source and verification
+
+- [Public repository](https://github.com/soontobemil/agent-control): Source code, build instructions and issue tracker.
+- [Version and platform](https://github.com/soontobemil/agent-control/blob/main/Info.plist): Bundle metadata and minimum macOS version.
+- [Session matching](https://github.com/soontobemil/agent-control/blob/main/Sources/Sampler.swift): Local discovery, sampling and status inference.
+- [Session deletion](https://github.com/soontobemil/agent-control/blob/main/Sources/SessionDeletion.swift): Codex deletion permanently removes linked descendants. Claude Code moves verified local records to Trash. Neither action stops preview servers.
+- [License](https://github.com/soontobemil/agent-control/blob/main/LICENSE): MIT license.
+- [Sitemap](https://soontobemil.github.io/agent-control/sitemap.xml): Canonical HTML pages.

@@ -2,7 +2,7 @@
 
 A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The stack in the menu bar shows how many sessions and subagents appear to be working. Click it to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
 
-[Quick start](../README.md)
+[Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ## 언어와 미리보기 서버
 

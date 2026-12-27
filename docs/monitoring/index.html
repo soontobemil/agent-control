@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to trace Codex and Claude Code CPU and memory use on Mac</title>
+  <meta name="description" content="In Agent Control, open Projects, check Memory and sort by Most memory. Expand the largest project to see its sessions, Codex subagents and linked Next.js servers.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <link rel="sitemap" type="application/xml" href="https://soontobemil.github.io/agent-control/sitemap.xml">
+  <link rel="canonical" href="https://soontobemil.github.io/agent-control/monitoring/">
+  <link rel="icon" type="image/png" href="../agent-control.png">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Agent Control">
+  <meta property="og:url" content="https://soontobemil.github.io/agent-control/monitoring/">
+  <meta property="og:title" content="How to trace Codex and Claude Code CPU and memory use on Mac">
+  <meta property="og:description" content="In Agent Control, open Projects, check Memory and sort by Most memory. Expand the largest project to see its sessions, Codex subagents and linked Next.js servers.">
+  <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png">
+  <meta property="og:image:alt" content="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements.">
+  <meta property="og:image:width" content="980">
+  <meta property="og:image:height" content="510">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://soontobemil.github.io/agent-control/#site",
+        "url": "https://soontobemil.github.io/agent-control/",
+        "name": "Agent Control",
+        "inLanguage": [
+          "en",
+          "ko"
+        ]
+      },
+      {
+        "@type": "TechArticle",
+        "@id": "https://soontobemil.github.io/agent-control/monitoring/#page",
+        "url": "https://soontobemil.github.io/agent-control/monitoring/",
+        "name": "How to trace Codex and Claude Code CPU and memory use on Mac",
+        "headline": "Which coding agent is using your Mac’s memory?",
+        "description": "In Agent Control, open Projects, check Memory and sort by Most memory. Expand the largest project to see its sessions, Codex subagents and linked Next.js servers.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@id": "https://soontobemil.github.io/agent-control/#site"
+        },
+        "about": {
+          "@id": "https://soontobemil.github.io/agent-control/#app"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="../"><img src="../agent-control.png" width="40" height="40" alt="">Agent Control</a>
+    <nav aria-label="Main navigation">
+      <a href="../#install">Install</a>
+      <a href="../monitoring/" aria-current="page">Monitoring</a>
+      <a href="../privacy/">Privacy</a>
+      <a lang="ko" hreflang="ko" href="../ko/">한국어</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article class="content">
+      <header class="intro">
+        <p class="kicker"><a href="../">Agent Control</a> / Monitoring guide</p>
+        <h1>Which coding agent is using your Mac’s memory?</h1>
+        <p class="lead">In Agent Control, open Projects, check Memory and sort by Most memory. Expand the largest project to see its sessions, Codex subagents and linked Next.js servers.</p>
+      </header>
+      <section id="filters">
+        <h2>Which sessions should I include?</h2>
+        <p>Start with <strong>Clear</strong> to reset the filters. An agent can finish a task and leave a development server running. Filtering by activity alone can hide that session.</p>
+        <ul>
+          <li><strong>Find work that needs attention.</strong> Open <strong>Active</strong> to see working sessions and requests for input, even without measured CPU usage.</li>
+          <li><strong>Find processes still holding RAM.</strong> Check <strong>Memory</strong> alone. Open the sliders menu and set a minimum, such as 1 GB. Sort by <strong>Most memory</strong>.</li>
+          <li><strong>Find busy sessions.</strong> Check <strong>CPU</strong> and choose <strong>Highest CPU</strong>. The default minimum is 0.1% of one core.</li>
+          <li><strong>Combine conditions.</strong> With Active and Memory checked, <strong>Match Any</strong> includes both active sessions and finished tasks holding memory. <strong>Match All</strong> requires the session to be active and meet the memory threshold.</li>
+        </ul>
+      </section>
+      <section id="example">
+        <h2>How to read a project total</h2>
+        <p>In this example, Riverbank shows 51.4% CPU and 1.9 GB of memory. The checkout task uses 36.4% CPU, one subagent uses 14.8%, and the Claude Code session uses 0.2%. The completed test contributes 0.0% CPU but still holds 62 MB.</p>
+        <figure>
+          <div class="screen"><a href="../Projects.png"><img src="../Projects.png" width="980" height="510" alt="Riverbank sessions with the checkout preview on port 3000 and a Forest Notes project below"></a></div>
+          <figcaption>Sample data from the app’s <a href="https://github.com/soontobemil/agent-control/blob/main/Tests/Preview.swift">reproducible preview fixture</a>.</figcaption>
+        </figure>
+        <p class="note">The 1.3 GB preview on port 3000 is already included in the checkout row. Adding it again would overstate the total.</p>
+        <p>The project total counts each matched process once, using its process ID and start time. With filters enabled, a parent shown only to explain a matching subagent contributes no additional usage.</p>
+      </section>
+      <section id="attribution">
+        <h2>Where do the CPU and RAM numbers come from?</h2>
+        <p>Agent Control samples processes owned by the current macOS user. It looks for valid session identifiers and follows process ancestry to associate workers with sessions. Click <strong>ⓘ</strong> to inspect the matched processes.</p>
+        <h3>Why can CPU exceed 100%?</h3>
+        <p>A session using 150% CPU is using about one and a half cores. The Mac-wide CPU number uses all cores as its denominator. Comparing the two percentages directly can be misleading.</p>
+        <h3>What does a dash mean?</h3>
+        <p>A dash means no measurement is available. A remote task can be working with no matching local worker. Unmatched processes stay out of session totals. The memory value is the macOS process footprint, which includes compressed memory.</p>
+        <p class="sources">Implementation · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Host.c">macOS process sampler</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Sampler.swift">session matching</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Hierarchy.swift">project totals</a></p>
+      </section>
+      <section id="port">
+        <h2>Which session started a Next.js server on port 3000?</h2>
+        <ol>
+          <li>Open <strong>Previews</strong> and type <code>3000</code> in the search field. Check the exact port and working folder.</li>
+          <li>Select the server to see its PID, memory and observed connections. If the session is known, click its name to open the owner inside Agent Control. The arrow opens the original provider app.</li>
+          <li>Use <kbd>⌘[</kbd> to return. If no owner is available, use the directory and PID to investigate before stopping anything.</li>
+        </ol>
+        <p><strong>Idle candidates</strong> filters to servers at least 30 minutes old with less than 1% CPU and no observed clients. An open browser, test or teammate may still need the server. Confirm it is unused before choosing <strong>Stop</strong>.</p>
+        <p>Deleting the conversation leaves the server running. See the <a href="../privacy/#deletion">deletion guide</a> and <a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md#what-needs-confirmation">restart and auto-stop rules</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span>Agent Control 1.8 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
+  </footer>
+</body>
+</html>

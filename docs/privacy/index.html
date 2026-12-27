@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Control privacy, local session data and deletion on macOS</title>
+  <meta name="description" content="Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <link rel="sitemap" type="application/xml" href="https://soontobemil.github.io/agent-control/sitemap.xml">
+  <link rel="canonical" href="https://soontobemil.github.io/agent-control/privacy/">
+  <link rel="icon" type="image/png" href="../agent-control.png">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Agent Control">
+  <meta property="og:url" content="https://soontobemil.github.io/agent-control/privacy/">
+  <meta property="og:title" content="Agent Control privacy, local session data and deletion on macOS">
+  <meta property="og:description" content="Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.">
+  <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png">
+  <meta property="og:image:alt" content="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements.">
+  <meta property="og:image:width" content="980">
+  <meta property="og:image:height" content="510">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://soontobemil.github.io/agent-control/#site",
+        "url": "https://soontobemil.github.io/agent-control/",
+        "name": "Agent Control",
+        "inLanguage": [
+          "en",
+          "ko"
+        ]
+      },
+      {
+        "@type": "TechArticle",
+        "@id": "https://soontobemil.github.io/agent-control/privacy/#page",
+        "url": "https://soontobemil.github.io/agent-control/privacy/",
+        "name": "Agent Control privacy, local session data and deletion on macOS",
+        "headline": "What does Agent Control read on your Mac?",
+        "description": "Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@id": "https://soontobemil.github.io/agent-control/#site"
+        },
+        "about": {
+          "@id": "https://soontobemil.github.io/agent-control/#app"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="../"><img src="../agent-control.png" width="40" height="40" alt="">Agent Control</a>
+    <nav aria-label="Main navigation">
+      <a href="../#install">Install</a>
+      <a href="../monitoring/">Monitoring</a>
+      <a href="../privacy/" aria-current="page">Privacy</a>
+      <a lang="ko" hreflang="ko" href="../ko/">한국어</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article class="content">
+      <header class="intro">
+        <p class="kicker"><a href="../">Agent Control</a> / Data and privacy</p>
+        <h1>What does Agent Control read on your Mac?</h1>
+        <p class="lead">Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.</p>
+      </header>
+      <section id="sources">
+        <h2>Which sessions appear in Agent Control?</h2>
+        <dl>
+          <dt>Codex</dt>
+          <dd>Agent Control 1.8 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
+          <dt>Claude Code</dt>
+          <dd>The monitor checks <code>~/.claude/projects</code> for up to 40 recent, unarchived session logs modified within the past seven days. It uses matching Claude Desktop session metadata when available. This view covers Claude Code sessions rather than all Claude chats.</dd>
+          <dt>Local processes</dt>
+          <dd>The native sampler checks process data for workload types and session identifiers. It reports matched processes, memory, CPU activity, and observed ports and connection counts for Next.js previews. <a href="../monitoring/#attribution">How resource attribution works</a></dd>
+        </dl>
+        <p>Session titles and logs can include sensitive text. To infer recent activity, Agent Control reads up to 256 KiB from the end of changed logs. When Claude Desktop metadata is missing, it also checks the first and last 64 KiB of a Claude log for the title and working directory.</p>
+        <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Sampler.swift">session limits and event parsing</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Host.c">process inspection</a></p>
+      </section>
+      <section id="status">
+        <h2>Why does a running session show as Quiet?</h2>
+        <p>Agent Control infers status from recent local events. A session with no log updates for 150 seconds can appear <strong>Quiet</strong>. A waiting state expires after two hours of silence. Check the provider app before assuming work has stopped.</p>
+        <p>If a session is missing, clear the filters, check that you are using the same Mac account and confirm the provider has written local records. Storage formats can change between client versions.</p>
+      </section>
+      <section id="storage">
+        <h2>What stays on this Mac?</h2>
+        <p>The app stores preferences, local task names, project assignments and tab links. It keeps activity categories in memory. Using <strong>Move to Project</strong> changes the grouping in Agent Control and leaves the project directory and original conversation in place.</p>
+        <p>The optional Aside integration reads non-private tab titles, hostnames and IDs from the local browser and can look for tab references in recent session logs. Pickle monitoring covers its process tree. Docker checks use the local Docker Desktop context.</p>
+        <p>Opening a session can launch its provider app. Builds and tests run with your user permissions, including npm pre- and post-scripts. Those apps and scripts can access the network. Only run code you trust.</p>
+        <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Store.swift">preferences and actions</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Aside.swift">Aside integration</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Controls.swift">server and Docker controls</a></p>
+      </section>
+      <section id="deletion">
+        <h2>What happens when I delete a session?</h2>
+        <p class="note"><strong>Codex deletion is permanent.</strong> The Codex CLI deletes the original session and its linked descendants, including subagents outside the visible list. To remove only a child branch, start on that child’s row.</p>
+        <p><strong>Claude Code</strong> moves the local transcript, its session directory when present and verified desktop metadata to macOS Trash. Shared history and synced copies can remain.</p>
+        <p>Review the provider, name, session ID and affected records in the confirmation sheet. Use <kbd>Esc</kbd> to cancel. The app checks again for record changes and detected active work. Activity detection can lag. Deleting a conversation leaves project files, processes and preview servers in place.</p>
+        <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/SessionDeletion.swift">confirmation and deletion logic</a> · <a href="https://github.com/soontobemil/agent-control/tree/main/Tests">test fixtures</a></p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span>Agent Control 1.8 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
+  </footer>
+</body>
+</html>
