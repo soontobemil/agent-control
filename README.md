@@ -10,7 +10,7 @@
 
 ## Quick start
 
-Agent Control 1.8 runs on **macOS 14 Sonoma or later**. Install Xcode and its command line tools, then run these commands in Terminal.
+Agent Control 1.9 runs on **macOS 14 Sonoma or later**. Install Xcode and its command line tools, then run these commands in Terminal.
 
 ```sh
 git clone https://github.com/soontobemil/agent-control.git
@@ -26,9 +26,9 @@ The [build script](build.sh) creates an ad hoc signed app using Swift, SwiftUI, 
 | Question | Where to look |
 | --- | --- |
 | Which AI coding agents are working or waiting for me? | Open **Active** with **⇧⌘A** or select **Needs Input**. |
-| Which project is using the most RAM? | In **Projects**, check **Memory** and choose **Most memory**. Leave **Active** off to include finished sessions. |
+| Which project is using the most RAM? | In **Projects**, select **All** and sort by **Memory**. Select a session for its local memory history and use **Review server** to check a running Next.js process. |
 | Which task started a development server? | In **Previews**, search by port or PID. Select a Next.js server and follow its owner link when available. |
-| How do I get back to the exact conversation? | Click the session to open it by ID in its provider app. Use **ⓘ** to inspect it locally. |
+| How do I get back to the exact conversation? | Select the session for local details, then choose **Open in Codex** or **Open in Claude** to open the exact conversation by ID. |
 | Where are my subagents? | Expand a session in the project tree with **⌘2**. Switch to the sortable table with **⌘3**. |
 
 [Walk through CPU, memory and port attribution](https://soontobemil.github.io/agent-control/monitoring/) · [Filter settings and thresholds](docs/Guide.md#filter-projects-by-activity-or-usage)

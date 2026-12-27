@@ -9,7 +9,7 @@
   <link rel="sitemap" type="application/xml" href="https://soontobemil.github.io/agent-control/sitemap.xml">
   <link rel="canonical" href="https://soontobemil.github.io/agent-control/privacy/">
   <link rel="icon" type="image/png" href="../agent-control.png">
-  <link rel="stylesheet" href="../site.css?v=2c1e52527a">
+  <link rel="stylesheet" href="../site.css?v=78fdd0f6f0">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Agent Control">
@@ -18,8 +18,8 @@
   <meta property="og:description" content="Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.">
   <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png">
   <meta property="og:image:alt" content="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements.">
-  <meta property="og:image:width" content="980">
-  <meta property="og:image:height" content="510">
+  <meta property="og:image:width" content="1010">
+  <meta property="og:image:height" content="600">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
@@ -76,7 +76,7 @@
         <h2>Which sessions appear in Agent Control?</h2>
         <dl>
           <dt>Codex</dt>
-          <dd>Agent Control 1.8 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
+          <dd>Agent Control 1.9 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
           <dt>Claude Code</dt>
           <dd>The monitor checks <code>~/.claude/projects</code> for up to 40 recent, unarchived session logs modified within the past seven days. It uses matching Claude Desktop session metadata when available. Ordinary Claude chats are outside the scope of this view.</dd>
           <dt>Local processes</dt>
@@ -97,6 +97,10 @@
         <p>Opening a session can launch its provider app. Builds and tests run with your user permissions, including npm pre- and post-scripts. Those apps and scripts can access the network. Only run code you trust.</p>
         <p class="sources">Source · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Store.swift">preferences and actions</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Aside.swift">Aside integration</a> · <a href="https://github.com/soontobemil/agent-control/blob/main/Sources/Controls.swift">server and Docker controls</a></p>
       </section>
+      <section id="memory-history">
+        <h2>Where is session memory history stored?</h2>
+        <p>Agent Control keeps up to 30 minutes of measured memory samples in RAM for sessions with matched processes. This graph clears when you quit. The website demo uses fictional data and has no access to your sessions.</p>
+      </section>
       <section id="deletion">
         <h2>What happens when I delete a session?</h2>
         <p class="note"><strong>Codex deletion is permanent.</strong> The Codex CLI deletes the original session and its linked descendants, including subagents outside the visible list. To remove only a child branch, start on that child’s row.</p>
@@ -107,7 +111,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.8 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.9 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>

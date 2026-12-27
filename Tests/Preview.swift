@@ -30,8 +30,8 @@ import SwiftUI
             state.all.append(worker)
         }
         add(
-            "Riverbank", "checkout", "Build the checkout flow", "Codex", .working, "Running a tool", 36.4, 1380,
-            6, port: 3000)
+            "Riverbank", "checkout", "Build checkout page", "Codex", .ready, "Finished task", 1.7, 8294,
+            1080, port: 3000)
         add(
             "Riverbank", "a11y", "Check keyboard navigation", "Codex", .working, "Running command", 14.8, 347,
             9, parent: "checkout")
@@ -39,21 +39,37 @@ import SwiftUI
             "Riverbank", "unit", "Test the order summary", "Codex", .ready, "Finished task", 0, 62, 152,
             parent: "checkout")
         add(
-            "Riverbank", "copy", "Review the confirmation email", "Claude", .attention, "Requested input", 0.2,
+            "Riverbank", "copy", "Review the confirmation email", "Claude", .attention, "Requested input",
+            0.2,
             118, 75)
         add(
-            "Forest Notes", "sync", "Resolve offline sync conflicts", "Claude", .working, "Edited files", 12.6,
+            "Forest Notes", "sync", "Resolve offline sync conflicts", "Claude", .working, "Edited files",
+            12.6,
             480, 22)
         add(
             "Forest Notes", "index", "Rebuild the search index", "Codex", .working, "Running command", 45.8,
             970, 15)
+        for (index, mbUsed) in [
+            300, 420, 398, 832, 1732, 2198, 2340, 2100, 3128, 4087, 4270, 5213, 5100, 5721, 6010, 7199, 7400,
+            7610, 8070, 8122, 8294,
+        ].enumerated() {
+            var frame = state
+            frame.stamp = now.addingTimeInterval(Double(index - 20) * 90)
+            frame.sessions[0].workers = [
+                Worker(
+                    pid: 10, parent: 0, kind: 1, born: 0, ram: UInt64(mbUsed) * mb,
+                    ticks: 0, port: 3000, clients: 0, owner: "checkout", name: "node", cwd: "/demo/Riverbank")
+            ]
+            store.sessionMemory.record(frame)
+        }
         store.sample = state
+        store.selection = "checkout"
         store.setExpanded("checkout", true)
         store.options.projectFilter.sort = .memory
         store.cpu = [20, 24, 21, 30, 23, 51, 52, 27, 29, 38]
         store.concurrency = [1, 1, 2, 3, 2, 3, 3, 4, 4, 4]
         store.memory = [44, 45, 42, 43, 48, 50, 52, 51, 54, 52]
-        let rect = NSRect(x: 0, y: 0, width: 980, height: 510)
+        let rect = NSRect(x: 0, y: 0, width: 1010, height: 600)
         let window = NSWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
         window.colorSpace = .sRGB
         let view = NSHostingView(

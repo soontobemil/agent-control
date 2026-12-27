@@ -52,38 +52,79 @@ enum ProjectSort: String, CaseIterable {
     case cpu = "Highest CPU"
     case memory = "Most memory"
 }
+enum ProjectScope: String, CaseIterable {
+    case all = "All"
+    case active = "Active"
+    case waiting = "Needs input"
+    func includes(_ s: Session) -> Bool {
+        switch self {
+        case .all: return true
+        case .active: return s.active
+        case .waiting: return s.phase == .attention
+        }
+    }
+}
 struct ProjectFilter: Equatable {
-    var active = false, cpu = false, memory = false, requireAll = false
+    var scope: ProjectScope = .all
+    var cpu = false, memory = false, requireAll = false
     var cpuMinimum = 0.1
     var memoryMB = 0
     var sort: ProjectSort = .standard
-    var count: Int { [active, cpu, memory].filter { $0 }.count }
-    var enabled: Bool { active || cpu || memory }
-    var focused: Bool { enabled || sort != .standard }
+    var ascending = false
+    var enabled: Bool { scope != .all || cpu || memory }
+    var focused: Bool { enabled }
     var cpuLabel: String { "CPU ≥ " + String(format: "%g%%", cpuMinimum) }
     var memoryLabel: String {
         memoryMB == 0 ? ui("Memory > 0") : ui("Memory ≥ ") + sizeText(UInt64(memoryMB) * 1_048_576)
     }
-    func matches(active isActive: Bool, cpu percent: Double, ram: UInt64) -> Bool {
-        guard enabled else { return true }
-        // Compare at the same tenth-of-a-percent precision as the session column.
+    func resources(_ percent: Double, _ ram: UInt64) -> Bool {
+        guard cpu || memory else { return true }
         let busy = (percent * 10).rounded() >= cpuMinimum * 10
         let resident = ram > 0 && ram >= UInt64(memoryMB) * 1_048_576
-        if requireAll { return (!active || isActive) && (!cpu || busy) && (!memory || resident) }
-        return (active && isActive) || (cpu && busy) || (memory && resident)
+        if requireAll { return (!cpu || busy) && (!memory || resident) }
+        return (cpu && busy) || (memory && resident)
     }
     func matches(_ s: Session) -> Bool {
-        !enabled || matches(active: s.active, cpu: s.cpu, ram: s.ram)
+        scope.includes(s) && resources(s.cpu, s.ram)
     }
     func matches(_ app: PickleActivity) -> Bool {
-        !enabled || (app.running && matches(active: false, cpu: app.cpu, ram: app.ram))
+        scope == .all && (!enabled || (app.running && resources(app.cpu, app.ram)))
+    }
+}
+
+// Keep only measured sessions. Names, paths and samples never go to disk.
+struct SessionMemory {
+    struct Point {
+        let time: Date
+        let bytes: UInt64
+    }
+    private(set) var points = [String: [Point]]()
+    mutating func record(_ sample: Sample) {
+        let live = sample.sessions.filter { !$0.workers.isEmpty }
+        let ids = Set(live.map(\.id))
+        for key in points.keys where !ids.contains(key) { points[key] = nil }
+        for session in live {
+            let now = sample.stamp
+            let point = Point(time: now, bytes: session.ram)
+            var series = points.removeValue(forKey: session.id) ?? []
+            if let previous = series.last, now.timeIntervalSince(previous.time) < 0 { series.removeAll() }
+            series.removeAll { now.timeIntervalSince($0.time) > 1800 }
+            // Coalesce refreshes in ten-second buckets without losing the current reading.
+            if let last = series.last,
+                floor(last.time.timeIntervalSince1970 / 10) == floor(now.timeIntervalSince1970 / 10)
+            {
+                series.removeLast()
+            }
+            series.append(point)
+            points[session.id] = series
+        }
     }
 }
 
 // Navigation stores presentation state only. Live processes, actions, and preferences
 // other than the selected layout are never replayed by Back or Forward.
 struct PageOptions {
-    var projectFilter = ProjectFilter()
+    var projectFilter = ProjectFilter(sort: .memory)
     var filteredDisclosure = [String: Bool]()
     var sessionOrder = [KeyPathComparator<Session>]()
     var previewOrder = [KeyPathComparator(\Worker.ram, order: .reverse)]
@@ -105,12 +146,14 @@ final class Store: ObservableObject {
     @Published var language = Language.current {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: "interfaceLanguage") }
     }
-    @Published var options = PageOptions()
+    @Published var options = PageOptions() {
+        didSet { if oldValue.projectFilter != options.projectFilter { cachedForest = nil } }
+    }
     @Published private var past = [Visit]()
     @Published private var future = [Visit]()
     var backPage: Page? { past.last?.page }
     var forwardPage: Page? { future.last?.page }
-    @Published var page: Page = .sessions
+    @Published var page: Page = .sessions { didSet { cachedForest = nil } }
     @Published var tree = (UserDefaults.standard.object(forKey: "hierarchy") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(tree, forKey: "hierarchy") }
     }
@@ -129,7 +172,9 @@ final class Store: ObservableObject {
     @Published var tabData = AsideSnapshot()
     @Published var tabBusy = false
     @Published var tabMessage = ""
-    @Published var assigned = UserDefaults.standard.dictionary(forKey: "tabLinks") as? [String: String] ?? [:] {
+    @Published var assigned =
+        UserDefaults.standard.dictionary(forKey: "tabLinks") as? [String: String] ?? [:]
+    {
         didSet { UserDefaults.standard.set(assigned, forKey: "tabLinks") }
     }
     @Published var projectLinks =
@@ -138,13 +183,15 @@ final class Store: ObservableObject {
         ?? [:]
     {
         didSet {
+            cachedForest = nil
             if let data = try? JSONEncoder().encode(projectLinks) {
                 UserDefaults.standard.set(data, forKey: "projectLinks")
             }
         }
     }
     @Published var renaming: Session?
-    private var taskNames = UserDefaults.standard.dictionary(forKey: "taskNames") as? [String: String] ?? [:]
+    private var taskNames =
+        UserDefaults.standard.dictionary(forKey: "taskNames") as? [String: String] ?? [:]
     private func applyNames(_ rows: inout [Session]) {
         for i in rows.indices { rows[i].localName = taskNames[rows[i].id] ?? "" }
         Sampler.markRepeats(&rows)
@@ -171,10 +218,37 @@ final class Store: ObservableObject {
     }
     @Published var movingID: String?
     var projectFilter: ProjectFilter { page == .sessions ? options.projectFilter : ProjectFilter() }
+    // Toolbar, inspector and rows share one projection of the current sample.
+    private var cachedForest: SessionForest?
     var forest: SessionForest {
-        SessionForest(
+        if let cachedForest { return cachedForest }
+        let result = SessionForest(
             sample.sessions, page: page, activeOnly: activeOnly, query: query, links: projectLinks,
             pickle: sample.pickle, filter: projectFilter)
+        cachedForest = result
+        return result
+    }
+    var scopeCounts: [ProjectScope: Int] {
+        var base = projectFilter
+        base.scope = .all
+        var counts = [ProjectScope: Int]()
+        let matches: [Session]
+        if query.isEmpty {
+            matches = sample.sessions.filter(base.matches)
+        } else if tree {
+            let unscoped = SessionForest(
+                sample.sessions, page: .sessions, activeOnly: false, query: query, links: projectLinks,
+                filter: base)
+            matches = sample.sessions.filter { unscoped.matches.contains($0.id) }
+        } else {
+            matches = sample.sessions.filter { s in
+                base.matches(s)
+                    && (query.isEmpty
+                        || (s.searchText + " " + project(of: s).name).localizedCaseInsensitiveContains(query))
+            }
+        }
+        for mode in ProjectScope.allCases { counts[mode] = matches.filter(mode.includes).count }
+        return counts
     }
     var projectChoices: [ProjectRef] {
         var byID = [String: ProjectRef]()
@@ -220,7 +294,8 @@ final class Store: ObservableObject {
         return expanded.contains(id) || (initial && !collapsed.contains(id))
     }
     func openPickle() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: PickleActivity.bundleID)
+        guard
+            let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: PickleActivity.bundleID)
         else {
             toast(ui("Pickle isn’t installed on this Mac."))
             return
@@ -234,12 +309,13 @@ final class Store: ObservableObject {
     }
     @Published var collapsed = Set<String>()
     @Published var expanded = Set<String>()
-    @Published var activeOnly = false
-    @Published var sample = Sample()
+    @Published var activeOnly = false { didSet { cachedForest = nil } }
+    @Published var sample = Sample() { didSet { cachedForest = nil } }
     @Published var dock = DockerState()
     @Published var selection: String?
-    @Published var query = ""
-    @Published var showInspector = false
+    @Published var query = "" { didSet { cachedForest = nil } }
+    @Published var showInspector = true
+    var sessionMemory = SessionMemory()
     @Published var previewID: String?
     @Published var onlyQuiet = false
     @Published var deletion: SessionDeletion?
@@ -275,17 +351,32 @@ final class Store: ObservableObject {
     private var restarts = [Int32: (Worker, Date)]()
     private var toastTimer: DispatchWorkItem?
     var selected: Session? {
-        if tree, page.isSession, let picked = sample.sessions.first(where: { $0.id == selection }),
-            forest.ids.contains(picked.id)
-        {
-            return picked
+        guard page.isSession else { return nil }
+        if tree {
+            return OutlineRow.selected(in: OutlineRow.rows(forest, store: self), id: selection)
         }
-        return visible.first { $0.id == selection } ?? visible.first
+        let list = visible
+        return list.first { $0.id == selection } ?? list.sorted(using: options.sessionOrder).first
+    }
+    func setScope(_ scope: ProjectScope) {
+        guard scope != projectFilter.scope else { return }
+        remember()
+        options.projectFilter.scope = scope
+        options.filteredDisclosure.removeAll()
+        selection = nil
+        options.treeAnchor = nil
+    }
+    func sortProjects(_ key: ProjectSort) {
+        remember()
+        options.projectFilter.ascending = projectFilter.sort == key && !projectFilter.ascending
+        options.projectFilter.sort = key
+        selection = nil
+        options.treeAnchor = nil
     }
     var visible: [Session] {
         let filter = projectFilter
         return sample.sessions.filter { s in
-            (filter.enabled || page.includes(s)) && filter.matches(s) && (!activeOnly || s.active)
+            (page == .sessions || page.includes(s)) && filter.matches(s) && (!activeOnly || s.active)
                 && (query.isEmpty
                     || (s.searchText + " " + project(of: s).name)
                         .localizedCaseInsensitiveContains(query))
@@ -298,7 +389,8 @@ final class Store: ObservableObject {
         if hold && sample.pressure == 4 { return ui("Waiting for critical memory pressure to clear.") }
         if hold && sample.busyWorkers >= limit {
             return bilingual(
-                "Waiting for active workers to drop below \(limit).", "작업 중인 프로세스 수가 \(limit)개 미만이 되기를 기다립니다.")
+                "Waiting for active workers to drop below \(limit).",
+                "작업 중인 프로세스 수가 \(limit)개 미만이 되기를 기다립니다.")
         }
         return nil
     }
@@ -354,11 +446,11 @@ final class Store: ObservableObject {
             remember(anchor: anchor)
             options = PageOptions()
             page = p
-            showInspector = false
+            showInspector = p == .sessions
         }
         if p == .sessions {
             if !tree { tree = true }
-            options.projectFilter = ProjectFilter()
+            options.projectFilter = ProjectFilter(sort: .memory)
             options.filteredDisclosure.removeAll()
         }
         selection = nil
@@ -369,7 +461,8 @@ final class Store: ObservableObject {
         refreshPage()
     }
     func inspect(_ s: Session) {
-        if !(tree && page.isSession && forest.ids.contains(s.id)) && !visible.contains(where: { $0.id == s.id })
+        if !(tree && page.isSession && forest.matches.contains(s.id))
+            && !visible.contains(where: { $0.id == s.id })
         {
             go(.sessions)
         } else if showInspector, let previous = selected, previous.id != s.id {
@@ -410,8 +503,10 @@ final class Store: ObservableObject {
             return
         }
         guard s.provider == "Claude", UUID(uuidString: s.id) != nil,
-            let cli = ["/opt/homebrew/bin/claude", "/usr/local/bin/claude", home.path + "/.local/bin/claude"]
-                .first(where: fm.isExecutableFile(atPath:))
+            let cli = [
+                "/opt/homebrew/bin/claude", "/usr/local/bin/claude", home.path + "/.local/bin/claude",
+            ]
+            .first(where: fm.isExecutableFile(atPath:))
         else {
             toast(ui("No app is available for this session. Use Copy Session ID to resume manually."))
             return
@@ -443,7 +538,9 @@ final class Store: ObservableObject {
             p.standardError = terminal
             do {
                 try p.run()
-                DispatchQueue.global().asyncAfter(deadline: .now() + 10) { if p.isRunning { p.terminate() } }
+                DispatchQueue.global().asyncAfter(deadline: .now() + 10) {
+                    if p.isRunning { p.terminate() }
+                }
                 p.waitUntilExit()
                 if p.terminationStatus == 0 { return }
             } catch {}
@@ -574,6 +671,7 @@ final class Store: ObservableObject {
         }
         let first = sample.stamp == .distantPast
         let gap = Date().timeIntervalSince(sample.stamp)
+        sessionMemory.record(s)
         sample = s
         if first && AsideBrowser.running { refreshTabs() }
         for (port, record) in restarts {
@@ -679,7 +777,8 @@ final class Store: ObservableObject {
             let pkg = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let scripts = pkg["scripts"] as? [String: Any], scripts[script] != nil
         else {
-            toast(bilingual("This project has no npm \(script) script.", "이 프로젝트에 npm \(script) 스크립트가 없습니다."))
+            toast(
+                bilingual("This project has no npm \(script) script.", "이 프로젝트에 npm \(script) 스크립트가 없습니다."))
             return
         }
         confirm = .run(Job(path: dir, script: script))

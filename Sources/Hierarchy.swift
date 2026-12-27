@@ -14,10 +14,11 @@ struct UsageTotals {
             measured = true
         }
     }
-    func precedes(_ other: Self, by sort: ProjectSort) -> Bool? {
+    func precedes(_ other: Self, by sort: ProjectSort, ascending: Bool) -> Bool? {
+        if sort != .standard, measured != other.measured { return measured }
         switch sort {
-        case .cpu where cpu != other.cpu: return cpu > other.cpu
-        case .memory where ram != other.ram: return ram > other.ram
+        case .cpu where cpu != other.cpu: return ascending ? cpu < other.cpu : cpu > other.cpu
+        case .memory where ram != other.ram: return ascending ? ram < other.ram : ram > other.ram
         default: return nil
         }
     }
@@ -31,7 +32,9 @@ struct SessionBranch: Identifiable {
     }
     var matchCount: Int { children.reduce(contextOnly ? 0 : 1) { $0 + $1.matchCount } }
     var id: String { session.id }
-    var activeCount: Int { children.reduce(session.active && !contextOnly ? 1 : 0) { $0 + $1.activeCount } }
+    var activeCount: Int {
+        children.reduce(session.active && !contextOnly ? 1 : 0) { $0 + $1.activeCount }
+    }
     var active: Bool { activeCount > 0 }
 }
 struct ProjectBranch: Identifiable {
@@ -46,8 +49,10 @@ struct ProjectBranch: Identifiable {
 struct SessionForest {
     let projects: [ProjectBranch]
     let ids: Set<String>
+    let matches: Set<String>
     init(
-        _ sessions: [Session], page: Page, activeOnly: Bool, query: String, links: [String: ProjectRef] = [:],
+        _ sessions: [Session], page: Page, activeOnly: Bool, query: String,
+        links: [String: ProjectRef] = [:],
         pickle: PickleActivity = PickleActivity(), filter: ProjectFilter = ProjectFilter()
     ) {
         let index = Dictionary(sessions.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -85,13 +90,14 @@ struct SessionForest {
             }
         }
         ids = included
+        matches = matched
         let rows = sessions.filter { included.contains($0.id) }
         let children = Dictionary(grouping: rows, by: { $0.parent })
-        // Changes in CPU or a new log entry must not move the target under the pointer.
+        // Break usage ties by activity, task name and immutable ID.
         func ordered(_ a: SessionBranch, _ b: SessionBranch) -> Bool {
             if filter.sort != .standard,
                 let first = UsageTotals(a.matchingWorkers).precedes(
-                    UsageTotals(b.matchingWorkers), by: filter.sort)
+                    UsageTotals(b.matchingWorkers), by: filter.sort, ascending: filter.ascending)
             {
                 return first
             }
@@ -121,7 +127,9 @@ struct SessionForest {
             let data = UsageTotals(roots.flatMap(\.matchingWorkers) + (hasApp ? pickle.processes : []))
             return ProjectBranch(id: key, name: label, roots: roots, pickle: hasApp, totals: data)
         }.sorted { a, b in
-            if let first = a.totals.precedes(b.totals, by: filter.sort) { return first }
+            if let first = a.totals.precedes(b.totals, by: filter.sort, ascending: filter.ascending) {
+                return first
+            }
             if a.active != b.active { return a.active }
             if a.id == ProjectRef.unassigned.id || b.id == ProjectRef.unassigned.id {
                 return b.id == ProjectRef.unassigned.id && a.id != b.id
@@ -143,6 +151,15 @@ struct OutlineRow: Identifiable {
         case pickle
     }
     let id: String, content: Content, guides: [Bool], open: Bool?
+    static func selected(in rows: [Self], id: String?) -> Session? {
+        var first: Session?
+        for row in rows {
+            guard case .session(let session, _, _, _) = row.content else { continue }
+            if id == session.id { return session }
+            if first == nil { first = session }
+        }
+        return first
+    }
     static func rows(_ forest: SessionForest, store: Store) -> [Self] {
         var rows = [Self]()
         let searching = !store.query.isEmpty
@@ -176,14 +193,17 @@ struct OutlineRow: Identifiable {
             let n = node.children.count
             let groups = (previews.isEmpty ? 0 : 1) + (tabs.isEmpty ? 0 : 1)
             let auto =
-                node.children.contains { $0.active } || store.page == .children || searching
+                node.children.contains { $0.active || !$0.matchingWorkers.isEmpty }
+                || store.page == .children || searching
                 || (store.projectFilter.enabled && !node.children.isEmpty)
-            guard add(s.id, .session(s, n, previews.count, tabs.count), lines, n + groups > 0 ? auto : nil)
+            guard
+                add(s.id, .session(s, n, previews.count, tabs.count), lines, n + groups > 0 ? auto : nil)
             else { return }
             for (i, child) in node.children.enumerated() { session(child, lines + [i + 1 < n + groups]) }
             if !previews.isEmpty
                 && add(
-                    "previews:" + s.id, .group(ui("Previews"), "server.rack", previews.count),
+                    "previews:" + s.id,
+                    .group(bilingual("Dev servers", "개발 서버"), "server.rack", previews.count),
                     lines + [!tabs.isEmpty], previews.count == 1)
             {
                 for (i, w) in previews.enumerated() {
@@ -191,7 +211,8 @@ struct OutlineRow: Identifiable {
                 }
             }
             if !tabs.isEmpty
-                && add("tabs:" + s.id, .group(ui("Aside Tabs"), "macwindow", tabs.count), lines + [false], true)
+                && add(
+                    "tabs:" + s.id, .group(ui("Aside Tabs"), "macwindow", tabs.count), lines + [false], true)
             {
                 for (i, t) in tabs.enumerated() {
                     _ = add("tab:" + t.id, .tab(t), lines + [false, i + 1 < tabs.count])
@@ -199,11 +220,18 @@ struct OutlineRow: Identifiable {
             }
         }
         for p in forest.projects {
-            let split = (p.active || p.pickle) && !searching && !focused && store.page == .sessions
-            let direct = split ? p.roots.filter { $0.active } : p.roots
-            let other = split ? p.roots.filter { !$0.active } : []
+            let sorted = store.projectFilter.sort != .standard
+            let split =
+                (p.active || p.pickle || p.totals.measured) && !searching && !focused
+                && (!sorted || p.roots.count > 8) && store.page == .sessions
+            func prominent(_ node: SessionBranch) -> Bool {
+                node.active || (sorted && !node.matchingWorkers.isEmpty)
+            }
+            let direct = split ? p.roots.filter(prominent) : p.roots
+            let other = split ? p.roots.filter { !prominent($0) } : []
             let initial =
-                p.active || focused || searching || p.pickle || forest.projects.count == 1
+                p.active || focused || (sorted && p.totals.measured) || searching || p.pickle
+                || forest.projects.count == 1
                 || store.page != .sessions
             guard add(p.id, .project(p), [], initial) else { continue }
             for (i, node) in direct.enumerated() {
@@ -239,37 +267,131 @@ struct BranchGuide: View {
         }.allowsHitTesting(false).accessibilityHidden(true)
     }
 }
+private struct UsageColumns: View {
+    @ObservedObject var store: Store
+    let compact: Bool
+    var session: Session?
+    var project: ProjectBranch?
+    var peak: UInt64 = 0
+    private func heading(_ key: ProjectSort, _ name: String) -> some View {
+        let filter = store.projectFilter
+        let current = filter.sort == key
+        return Button {
+            store.sortProjects(key)
+        } label: {
+            HStack(spacing: 2) {
+                if current {
+                    Image(systemName: filter.ascending ? "arrow.up" : "arrow.down").imageScale(.small)
+                }
+                Text(name)
+            }.foregroundStyle(current ? Color.accentColor : Color.secondary).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(store.page != .sessions)
+            .help(ui("Sort project folders and sessions by combined usage, including subagents"))
+    }
+    var body: some View {
+        let scale = min(store.scale, 1.15)
+        let measured = session.map { !$0.workers.isEmpty } ?? project?.totals.measured ?? false
+        let value = session?.ram ?? project?.totals.ram ?? 0
+        let cpu = session?.cpu ?? project?.totals.cpu ?? 0
+        let header = session == nil && project == nil
+        HStack(spacing: 9) {
+            if !compact {
+                Group {
+                    if header {
+                        Text(ui("Status")).foregroundStyle(.secondary)
+                    } else if let session {
+                        StatusText(phase: session.phase)
+                    } else if let project, project.active {
+                        Text(bilingual("\(project.activeCount) active", "활성 \(project.activeCount)개"))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
+                }.frame(width: 86 * scale, alignment: .leading)
+            }
+            Group {
+                if header {
+                    heading(.cpu, "CPU")
+                } else {
+                    Text(measured ? String(format: "%.1f%%", cpu) : "—")
+                }
+            }.frame(width: 56 * scale, alignment: .trailing)
+            Group {
+                if header {
+                    heading(.memory, ui("Memory"))
+                } else {
+                    Text(sizeText(value)).overlay(alignment: .bottomTrailing) {
+                        if session != nil, value > 0, peak > 0 {
+                            Capsule().fill(Color.accentColor.opacity(0.7))
+                                .frame(
+                                    width: max(2, 58 * scale * CGFloat(value) / CGFloat(peak)), height: 2.5
+                                )
+                                .offset(y: 5)
+                        }
+                    }
+                }
+            }.frame(width: 76 * scale, alignment: .trailing)
+        }.monospacedDigit().lineLimit(1).fixedSize()
+            .font(
+                .system(
+                    size: (session == nil ? 11.5 : 12.5) * scale, weight: session == nil ? .regular : .medium)
+            )
+            .foregroundStyle(session == nil ? Color.secondary : Color.primary)
+    }
+}
+
 struct SessionTree: View {
     @ObservedObject var store: Store
     var body: some View {
         let rows = OutlineRow.rows(store.forest, store: store)
-        ScrollViewReader { proxy in
-            List(rows) { row in
-                TreeLine(store: store, row: row)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)).listRowSeparator(
-                        .hidden)
-            }
-            .listStyle(.inset)
-            .onChange(of: store.options.treeAnchor, initial: true) { _, id in
-                if let id, rows.contains(where: { $0.id == id }) { proxy.scrollTo(id) }
-            }
-        }
-        .overlay {
-            if rows.isEmpty {
-                if store.sample.stamp == .distantPast {
-                    ProgressView(ui("Reading sessions…"))
-                } else if store.projectFilter.enabled {
-                    FilterEmpty(store: store)
-                } else if !store.query.isEmpty {
-                    ContentUnavailableView.search(text: store.query)
-                } else {
-                    ContentUnavailableView {
-                        Label(
-                            store.page == .working || store.activeOnly
-                                ? ui("No Active Sessions") : ui("No Matching Sessions"),
-                            systemImage: "rectangle.stack")
-                    } actions: {
-                        Button(ui("Show All Projects")) { store.go(.sessions) }
+        let picked = store.showInspector ? OutlineRow.selected(in: rows, id: store.selection)?.id : nil
+        let peak =
+            rows.compactMap { row -> UInt64? in
+                if case .session(let s, _, _, _) = row.content { return s.ram }
+                return nil
+            }.max() ?? 0
+        GeometryReader { frame in
+            let compact = frame.size.width < 545 * min(1.15, store.scale)
+            VStack(spacing: 0) {
+                HStack {
+                    Text(bilingual("Session", "세션")).foregroundStyle(.secondary).font(.callout)
+                    Spacer()
+                    UsageColumns(store: store, compact: compact)
+                }.padding(.horizontal, 24).padding(.vertical, 6)
+                Divider()
+                ScrollViewReader { proxy in
+                    List(rows) { row in
+                        TreeLine(
+                            store: store, row: row, compact: compact, peak: peak, picked: picked == row.id
+                        )
+                        .listRowBackground(picked == row.id ? Color.accentColor.opacity(0.18) : Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
+                        .listRowSeparator(
+                            .hidden)
+                    }
+                    .listStyle(.inset)
+                    .onChange(of: store.options.treeAnchor, initial: true) { _, id in
+                        if let id, rows.contains(where: { $0.id == id }) { proxy.scrollTo(id) }
+                    }
+                }
+                .overlay {
+                    if rows.isEmpty {
+                        if store.sample.stamp == .distantPast {
+                            ProgressView(ui("Reading sessions…"))
+                        } else if store.projectFilter.enabled {
+                            FilterEmpty(store: store)
+                        } else if !store.query.isEmpty {
+                            ContentUnavailableView.search(text: store.query)
+                        } else {
+                            ContentUnavailableView {
+                                Label(
+                                    store.page == .working || store.activeOnly
+                                        ? ui("No Active Sessions") : ui("No Matching Sessions"),
+                                    systemImage: "rectangle.stack")
+                            } actions: {
+                                Button(ui("Show All Projects")) { store.go(.sessions) }
+                            }
+                        }
                     }
                 }
             }
@@ -279,7 +401,12 @@ struct SessionTree: View {
 struct TreeLine: View {
     @ObservedObject var store: Store
     let row: OutlineRow
-    var step: CGFloat { 30 * store.scale }
+    let compact: Bool
+    let peak: UInt64
+    let picked: Bool
+    var step: CGFloat {
+        min(compact ? 16 : 23, 66 / CGFloat(max(row.guides.count, 1))) * min(store.scale, 1.1)
+    }
     var disclosureName: String {
         switch row.content {
         case .project(let p): return p.id == ProjectRef.unassigned.id ? ui("Unassigned") : p.name
@@ -316,29 +443,10 @@ struct TreeLine: View {
                         .foregroundStyle(Color.accentColor).font(.system(size: 16 * store.scale))
                     Text(p.id == ProjectRef.unassigned.id ? ui("Unassigned") : p.name).fontWeight(.semibold)
                         .lineLimit(1).truncationMode(.middle)
-                    if p.active {
-                        Text(bilingual("\(p.activeCount) active", "활성 \(p.activeCount)개")).foregroundStyle(
-                            .secondary
-                        ).font(.callout)
-                    }
-                    Spacer()
-                    let count = store.projectFilter.enabled ? p.matchCount : p.roots.count
-                    if store.page == .sessions && p.totals.measured {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 14) {
-                                Text(String(format: "%.1f%% CPU", p.totals.cpu))
-                                Text(sizeText(p.totals.ram))
-                            }.fixedSize()
-                            Text(sizeText(p.totals.ram))
-                        }.font(.callout).monospacedDigit().foregroundStyle(.secondary)
-                            .help(ui("Matched processes in this project, including previews"))
-                        Divider().frame(height: 12)
-                    }
-                    Text(
-                        bilingual("\(count) \(count == 1 ? "session":"sessions")", "세션 \(count)개")
-                            + (p.pickle ? bilingual(" · 1 app", " · 앱 1개") : "")
-                    )
-                    .monospacedDigit().foregroundStyle(.secondary).font(.callout).lineLimit(1)
+                    Text(String(p.matchCount + (p.pickle ? 1 : 0))).foregroundStyle(.secondary).font(.caption)
+                    Spacer(minLength: 0)
+                    UsageColumns(store: store, compact: compact, project: p)
+                        .help(ui("Matched processes in this project, including previews"))
                 }.padding(.vertical, 9 * store.scale).contentShape(Rectangle())
             }.buttonStyle(.plain).help(p.id.hasPrefix("/") ? shortPath(p.id) : p.name)
         case .group(let name, let symbol, let count):
@@ -378,7 +486,9 @@ struct TreeLine: View {
                 store.refreshTabs(focus: tab.id)
             } label: {
                 HStack(spacing: 8) {
-                    if let icon = Marks.aside { Image(nsImage: icon).resizable().frame(width: 20, height: 20) }
+                    if let icon = Marks.aside {
+                        Image(nsImage: icon).resizable().frame(width: 20, height: 20)
+                    }
                     Text(tab.title).lineLimit(1)
                     Spacer()
                     Text(tab.site).foregroundStyle(.secondary).lineLimit(1)
@@ -394,55 +504,51 @@ struct TreeLine: View {
     }
     private func label(_ s: Session, _ n: Int, _ tabs: Int, _ previews: Int) -> some View {
         let scale = store.scale
-        return HStack(spacing: 10) {
-            Button {
-                store.open(s)
-            } label: {
-                HStack(spacing: 10) {
-                    SessionIcon(session: s, edge: 30 * scale)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(s.displayName).font(.system(size: 13 * scale, weight: .medium)).lineLimit(1)
-                            .truncationMode(s.repeated ? .middle : .tail)
-                        HStack(spacing: 9) {
-                            Text(s.activityLine).lineLimit(1).help(s.activityLine)
-                            if n > 0 {
-                                Label("\(n)", systemImage: "arrow.triangle.branch").help(
-                                    ui("Subagents"))
-                            }
-                            if previews > 0 {
-                                Label("\(previews)", systemImage: "server.rack").help(ui("Previews"))
-                            }
-                            if tabs > 0 { Label("\(tabs)", systemImage: "macwindow").help(ui("Aside tabs")) }
-                        }.foregroundStyle(.secondary).font(.system(size: 11 * scale))
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 14) {
-                            StatusText(phase: s.phase).frame(width: 92, alignment: .leading)
-                            Text(s.workers.isEmpty ? "—" : String(format: "%.1f%%", s.cpu)).frame(
-                                width: 64 * scale, alignment: .trailing)
-                            Text(sizeText(s.ram)).frame(width: 78 * scale, alignment: .trailing)
-                            Text(elapsed(Date().timeIntervalSince1970 - s.updated)).foregroundStyle(.secondary)
-                                .frame(width: 76 * scale, alignment: .trailing)
-                        }.fixedSize()
-                        StatusText(phase: s.phase)
-                    }.font(.system(size: 12 * scale)).monospacedDigit()
-                }.padding(.vertical, 5 * scale).contentShape(Rectangle())
-            }.buttonStyle(.plain).help(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기"))
-            Button(ui("Show Details"), systemImage: "info.circle") { store.inspect(s) }
-                .labelStyle(.iconOnly).buttonStyle(.borderless).help(
-                    bilingual("Show details for \(s.displayName)", "\(s.displayName) 세부 정보"))
-            DeleteSessionButton(store: store, session: s).labelStyle(.iconOnly).buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-        }.contextMenu {
-            Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
-            Button(ui("Show Details")) { store.inspect(s) }
-            Button(ui("Edit Task Name…")) { store.renaming = s }
-            if let link = s.route { Button(ui("Copy Session Link")) { store.copyLink(link) } }
-            Button(ui("Copy Session ID")) { store.copyID(s) }
-            if !s.isChild { ProjectMenu(store: store, id: s.id) }
-            Divider()
-            DeleteSessionButton(store: store, session: s)
-        }
+        return Button {
+            store.inspect(s)
+        } label: {
+            HStack(spacing: compact ? 6 : 9) {
+                SessionIcon(session: s, edge: min(34, 30 * scale))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(s.displayName).font(.system(size: 13 * scale, weight: picked ? .semibold : .medium))
+                        .lineLimit(1)
+                        .truncationMode(s.repeated ? .middle : .tail)
+                    HStack(spacing: 6) {
+                        if compact {
+                            Circle().fill(s.phase.color).frame(width: 6, height: 6)
+                            Text(ui(s.phase.rawValue))
+                        } else {
+                            Text(s.provider)
+                        }
+                        if previews > 0 {
+                            Label(
+                                previews == 1
+                                    ? bilingual("Server running", "서버 실행 중")
+                                    : bilingual("\(previews) servers", "서버 \(previews)개"),
+                                systemImage: "server.rack")
+                        }
+                        if n > 0 { Label("\(n)", systemImage: "arrow.triangle.branch").help(ui("Subagents")) }
+                        if tabs > 0 { Label("\(tabs)", systemImage: "macwindow").help(ui("Aside tabs")) }
+                    }.lineLimit(1).font(.system(size: 11 * scale)).foregroundStyle(.secondary)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                UsageColumns(store: store, compact: compact, session: s, peak: peak)
+            }.padding(.vertical, 8 * scale).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+            .help(
+                s.displayName + " · " + s.activityLine + " · "
+                    + elapsed(Date().timeIntervalSince1970 - s.updated)
+            )
+            .accessibilityAddTraits(picked ? .isSelected : [])
+            .contextMenu {
+                Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
+                Button(ui("Show Details")) { store.inspect(s) }
+                Button(ui("Edit Task Name…")) { store.renaming = s }
+                if let link = s.route { Button(ui("Copy Session Link")) { store.copyLink(link) } }
+                Button(ui("Copy Session ID")) { store.copyID(s) }
+                if !s.isChild { ProjectMenu(store: store, id: s.id) }
+                Divider()
+                DeleteSessionButton(store: store, session: s)
+            }
     }
 }
 
@@ -568,9 +674,10 @@ struct PickleRow: View {
                     Image(systemName: "arrow.up.right").foregroundStyle(.secondary)
                 }.monospacedDigit().padding(.vertical, 5 * store.scale).contentShape(Rectangle())
             }.buttonStyle(.plain).help(ui("Open Pickle"))
-            Button(ui("Show Pickle Details"), systemImage: "info.circle") { store.go(.pickle) }.labelStyle(
-                .iconOnly
-            ).buttonStyle(.borderless)
+            Button(ui("Show Pickle Details"), systemImage: "info.circle") { store.go(.pickle) }
+                .labelStyle(
+                    .iconOnly
+                ).buttonStyle(.borderless)
         }.contextMenu {
             Button(ui("Open Pickle")) { store.openPickle() }
             Button(ui("Show Details")) { store.go(.pickle) }

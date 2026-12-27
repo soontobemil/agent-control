@@ -12,7 +12,7 @@
   <link rel="alternate" hreflang="ko" href="https://soontobemil.github.io/agent-control/ko/">
   <link rel="alternate" hreflang="x-default" href="https://soontobemil.github.io/agent-control/">
   <link rel="icon" type="image/png" href="./agent-control.png">
-  <link rel="stylesheet" href="./site.css?v=2c1e52527a">
+  <link rel="stylesheet" href="./site.css?v=78fdd0f6f0">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Agent Control">
@@ -21,8 +21,8 @@
   <meta property="og:description" content="Agent Control is a Mac menu bar app that groups AI coding agents by project. Find sessions waiting for input and see which local processes are using CPU and memory.">
   <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png">
   <meta property="og:image:alt" content="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements.">
-  <meta property="og:image:width" content="980">
-  <meta property="og:image:height" content="510">
+  <meta property="og:image:width" content="1010">
+  <meta property="og:image:height" content="600">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
@@ -64,7 +64,7 @@
         "description": "Agent Control is a Mac menu bar app that groups AI coding agents by project. Find sessions waiting for input and see which local processes are using CPU and memory.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 14.0 or later",
-        "softwareVersion": "1.8",
+        "softwareVersion": "1.9",
         "license": "https://github.com/soontobemil/agent-control/blob/main/LICENSE",
         "installUrl": "https://soontobemil.github.io/agent-control/#install",
         "screenshot": "https://soontobemil.github.io/agent-control/Projects.png",
@@ -105,39 +105,75 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="./demo.css?v=16a6ea6030">
+  <script src="./demo.js?v=201f318b92" defer></script>
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" href="./"><img src="./agent-control.png" width="40" height="40" alt="">Agent Control</a>
     <nav aria-label="Main navigation">
-      <a href="#install">Install</a>
       <a href="./monitoring/">Monitoring</a>
       <a href="./privacy/">Privacy</a>
       <a lang="ko" hreflang="ko" href="./ko/">한국어</a>
+      <a class="build" href="#install"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><path d="M2 3l5 5-5 5m6 0h6"/></svg>Build from source</a>
     </nav>
   </header>
   <main id="main">
-    <div class="hero">
-      <p class="kicker">macOS 14+ · Free and open source</p>
-      <h1>Monitor Codex and <span>Claude Code</span> sessions on your Mac</h1>
-      <p class="lead">Agent Control is a Mac menu bar app that groups AI coding agents by project. Find sessions waiting for input and see which local processes are using CPU and memory.</p>
-      <div class="actions">
-        <a class="primary" href="#install">Build from source</a>
-        <a class="secondary" href="https://github.com/soontobemil/agent-control">View on GitHub ↗</a>
+    <div id="ac-preview">
+      <div class="ac-page">
+        <div class="ac-intro">
+          <h1>Which agent is slowing down your Mac?</h1>
+          <p>Track Codex and Claude Code from the menu bar. Spot high memory use and sessions waiting for a reply.</p>
+        </div>
+        <div class="ac-fallback">
+          <a href="./Projects.png"><img src="./Projects.png" width="1010" height="600" alt="Agent Control showing project sessions and memory used by a running development server"></a>
+        </div>
+        <div class="ac-window" role="region" hidden aria-label="Agent Control for Mac">
+      <header class="ac-toolbar">
+        <div class="ac-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="ac-history">
+          <button data-do="back" data-label="back"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button data-do="next" data-label="next"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <h2 data-t="projects"></h2>
+        <span class="ac-sample" data-t="sample"></span>
+        <button data-do="expand" data-label="expand"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 20l6-6m-6 0v6h6m4-10 6-6m-6 0h6v6"/></svg></button>
+      </header>
+      <div class="ac-split">
+        <div class="ac-master">
+          <div class="ac-options">
+            <div class="ac-filters" role="group" data-label="state"></div>
+            <button class="ac-adjust" data-do="adjust" data-label="limits" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h2m4 0h12M10 4v4h4V4zM15 10v4h4v-4zM5 16v4h4v-4z"/></svg></button>
+          </div>
+          <div class="ac-limits" hidden>
+            <label><span data-t="minCPU"></span><input id="ac-cpu" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label><span data-t="minRAM"></span><input id="ac-ram" type="number" min="0" step="any" inputmode="decimal"></label>
+            <button class="ac-link" data-do="reset" data-t="clear"></button>
+          </div>
+          <div class="ac-columns ac-grid">
+            <span data-t="session"></span>
+            <span class="ac-status" data-t="state"></span>
+            <button data-sort="cpu">CPU</button>
+            <button data-sort="ram" data-t="memory"></button>
+          </div>
+          <div class="ac-list"></div>
+        </div>
+        <div class="ac-detail" aria-live="polite"></div>
+      </div>
+      <div class="ac-foot">
+        <span class="ac-local"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 4h18v13H3zM12 17v4M8 21h8"/></svg><span data-t="local"></span></span>
+        <span class="ac-total"></span>
+        <button data-do="restart" class="ac-link" data-t="restore" hidden></button>
       </div>
     </div>
-    <figure class="preview">
-      <div class="screen">
-        <div aria-hidden="true" class="chrome">Agent Control</div>
-        <a href="./Projects.png"><img src="./Projects.png" width="980" height="510" alt="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements." fetchpriority="high"></a>
       </div>
-      <figcaption>Projects view with sample sessions. Open the image for a closer look.</figcaption>
-    </figure>
+    </div>
+    <p class="demo-caption">Explore the sample sessions above. The demo has no access to your Mac or conversations.</p>
     <div class="content">
       <section id="install">
         <h2>Install Agent Control on macOS</h2>
-        <p>Agent Control 1.8 is free under the MIT license. You’ll need macOS 14 Sonoma or later, Xcode and its command line tools. Run these four commands in Terminal.</p>
+        <p>Agent Control 1.9 is free under the MIT license. You’ll need macOS 14 Sonoma or later, Xcode and its command line tools. Run these four commands in Terminal.</p>
         <pre><code>git clone https://github.com/soontobemil/agent-control.git
 cd agent-control
 ./build.sh
@@ -147,10 +183,10 @@ open ".build/Agent Control.app"</code></pre>
       </section>
       <section id="projects">
         <h2>Find the right coding session</h2>
-        <p>Each project has a tree of conversations, Codex subagents and matched preview servers. If two conversations have the same title, the app adds a short ID suffix. Click the session to open that exact conversation in its provider, or choose <strong>ⓘ</strong> to inspect it locally.</p>
+        <p>Each project has a tree of conversations, Codex subagents and matched preview servers. If two conversations have the same title, the app adds a short ID suffix. Select a session to inspect it here. Choose <strong>Open in Codex</strong> or <strong>Open in Claude</strong> to return to that conversation.</p>
         <ul>
           <li><strong>Waiting for your input?</strong> Open <strong>Needs Input</strong> to find requests. <strong>Active</strong> also includes agents that are still working.</li>
-          <li><strong>Mac running low on memory?</strong> Choose <strong>Memory</strong> and sort by <strong>Most memory</strong> to include processes left by finished sessions.</li>
+          <li><strong>Mac running low on memory?</strong> Choose <strong>All</strong> and sort by <strong>Memory</strong> to include processes left by finished sessions. Select a task to see its last 30 minutes of available memory samples.</li>
           <li><strong>Port already in use?</strong> Search <strong>Previews</strong> for a Next.js port. Follow the owner link when Agent Control can match it to a session.</li>
         </ul>
         <p><a href="./monitoring/">Trace CPU, RAM and preview servers to a session →</a></p>
@@ -180,7 +216,7 @@ open ".build/Agent Control.app"</code></pre>
     </div>
   </main>
   <footer>
-    <span>Agent Control 1.8 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.9 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="./llms.txt">Docs index</a></span>
   </footer>
 </body>

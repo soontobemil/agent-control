@@ -15,7 +15,8 @@ import SwiftUI
         precondition(tree.ids == Set(["child", "parent", "deep"]))
         precondition(tree.projects.count == 1 && tree.projects[0].roots.count == 1)
         precondition(tree.projects[0].roots[0].children[0].children[0].id == "deep")
-        precondition(SessionForest(sample, page: .sessions, activeOnly: false, query: "Block").ids == tree.ids)
+        precondition(
+            SessionForest(sample, page: .sessions, activeOnly: false, query: "Block").ids == tree.ids)
         precondition(SessionForest(sample, page: .sessions, activeOnly: false, query: "").ids.count == 4)
         let projects: Set<ProjectRef> = [
             ProjectRef(id: "demo:river", name: "Riverbank"),
@@ -32,7 +33,8 @@ import SwiftUI
         precondition(Session.taskLabel(path: "/root/queue_design", role: "") == "Queue design")
         precondition(ProjectRef.recognized(title: "CTO", cwd: "/sandbox", among: projects) == nil)
         precondition(
-            ProjectRef.recognized(title: "Forest Notes and Riverbank", cwd: "/sandbox", among: projects) == nil)
+            ProjectRef.recognized(title: "Forest Notes and Riverbank", cwd: "/sandbox", among: projects)
+                == nil)
         precondition(
             ProjectRef.recognized(title: "Build", cwd: "/worktrees/riverbank-feature", among: projects)
                 == example.suggestedProject)
@@ -103,11 +105,13 @@ import SwiftUI
         ]
         let ui = Store()
         ui.sample.sessions = fields
-        ui.options.projectFilter.active = true
+        ui.setScope(.active)
         precondition(ui.forest.ids == Set(["live", "busy"]))
         ui.options.projectFilter.cpu = true
         ui.options.projectFilter.memory = true
-        precondition(ui.forest.ids == Set(["live", "busy", "heavy"]))
+        precondition(ui.forest.ids == Set(["busy"]))
+        ui.setScope(.all)
+        precondition(ui.forest.ids == Set(["busy", "heavy"]))
         precondition(ui.forest.ids == Set(ui.visible.map(\.id)))
         ui.options.projectFilter.requireAll = true
         precondition(ui.forest.ids == Set(["busy"]))
@@ -134,7 +138,8 @@ import SwiftUI
         ui.sample.sessions = [original, sub]
         ui.options.projectFilter = ProjectFilter(memory: true, memoryMB: 512)
         let project = ui.forest.projects.first!
-        precondition(project.matchCount == 1 && project.roots[0].contextOnly && project.totals.ram == heavy.ram)
+        precondition(
+            project.matchCount == 1 && project.roots[0].contextOnly && project.totals.ram == heavy.ram)
         precondition(ui.visible.map(\.id) == [sub.id])
         precondition(OutlineRow.rows(ui.forest, store: ui).contains(where: { $0.id == sub.id }))
         precondition(UsageTotals([heavy, heavy]).ram == heavy.ram)
@@ -144,6 +149,31 @@ import SwiftUI
         print(
             "PASS Active, CPU, memory, any/all, thresholds, project totals, tree and table, subagents, deduplication, history"
         )
+        let demo = Store()
+        demo.sample.sessions = fields + [deep]
+        precondition(demo.selected?.id == "heavy" && demo.showInspector)
+        demo.setScope(.waiting)
+        precondition(demo.selected?.id == "deep" && demo.scopeCounts[.waiting] == 1)
+        demo.goBack()
+        precondition(demo.selected?.id == "heavy")
+        demo.sortProjects(.cpu)
+        precondition(demo.selected?.id == "busy")
+        demo.sortProjects(.cpu)
+        precondition(demo.projectFilter.ascending && demo.forest.projects.first?.id == "/b")
+        demo.setScope(.waiting)
+        demo.options.projectFilter.memory = true
+        precondition(demo.selected == nil && demo.scopeCounts[.waiting] == 0)
+        var history = SessionMemory()
+        for second in 0...2100 {
+            history.record(Sample(stamp: Date(timeIntervalSince1970: Double(second)), sessions: fields))
+        }
+        let points = history.points["heavy"]!
+        precondition(
+            points.count <= 181 && points.first!.time.timeIntervalSince1970 >= 300
+                && points.last!.bytes == heavy.ram)
+        history.record(Sample())
+        precondition(history.points.isEmpty)
+        print("PASS project scopes, stable selection, both sort directions and 30-minute session history")
         let nav = Store()
         nav.sample.sessions = [example, helper]
         let server = worker(42, 1, 50)
@@ -171,7 +201,8 @@ import SwiftUI
         precondition(nav.page == .codex && nav.activeOnly && nav.query == "Riverbank")
         precondition(nav.tree && nav.showInspector && nav.selected?.id == helper.id)
         precondition(
-            nav.options.treeAnchor == "process:" + server.id && nav.expanded.contains("previews:" + example.id))
+            nav.options.treeAnchor == "process:" + server.id
+                && nav.expanded.contains("previews:" + example.id))
         precondition(nav.collapsed.contains("another") && nav.forwardPage == .previews)
         nav.goForward()
         nav.goForward()
@@ -192,7 +223,8 @@ import SwiftUI
         ]
         precondition(PickleActivity.related(processes, [1]).map(\.pid) == [1, 2, 3])
         print(
-            "PASS project override, child inheritance, visual depth, filtering, worktrees, Pickle process tree")
+            "PASS project override, child inheritance, visual depth, filtering, worktrees, Pickle process tree"
+        )
         let s = Session(id: UUID().uuidString.lowercased(), title: "Source", cwd: "/tmp")
         let tabs = [
             BrowserTab(id: "1", title: "Source", site: "test", window: 1, active: false),

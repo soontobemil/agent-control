@@ -2,7 +2,7 @@
 
 > Agent Control is an independent MIT-licensed Mac menu bar app for monitoring OpenAI Codex and Anthropic Claude Code sessions by project. It attributes local CPU and memory to matched processes and helps trace Next.js servers to the tasks that started them.
 
-Version 1.8 requires macOS 14 or later. Build from source using Xcode and its command line tools. The app supports English and Korean. Activity is inferred, and a missing process measurement is not proof that an agent has stopped. The app does not measure tokens, billing or cloud model resources.
+Version 1.9 requires macOS 14 or later. Build from source using Xcode and its command line tools. The app supports English and Korean. Activity is inferred, and a missing process measurement is not proof that an agent has stopped. The app does not measure tokens, billing or cloud model resources.
 
 ## Documentation
 

@@ -10,15 +10,17 @@ A local menu bar utility for macOS 14 and later. Open **Agent Control** from you
 
 **미리보기 서버**는 웹사이트를 이 Mac에서 확인할 수 있도록 실행한 Next.js 서버입니다. 세션이 끝나도 서버는 메모리를 쓸 수 있습니다. 서버를 선택하고 **미리보기 열기**로 화면을 확인하거나 세션 이름을 눌러 연결된 작업을 찾으세요. 서버가 필요한 브라우저 탭이나 작업이 없는지 먼저 확인하세요.
 
+**프로젝트**의 **전체**, **활성**, **입력 필요**로 세션을 필터링하고, **CPU** 또는 **메모리** 열을 클릭해 정렬하세요. 슬라이더 버튼에서 최소 사용량을 지정할 수 있습니다. 세션을 선택하면 최근 최대 30분간 수집한 메모리 기록이 표시됩니다. **서버 확인**에서 포트와 연결을 확인하세요. 원래 대화로 돌아가려면 **Codex에서 열기** 또는 **Claude에서 열기**를 선택하세요.
+
 ## Delete a session / 세션 삭제
 
-**프로젝트**에서 세션 행 오른쪽의 휴지통을 누르거나 우클릭한 뒤 **세션 삭제…**를 선택하세요. 원본 앱, 세션 이름, ID와 하위 기록 수를 확인하세요. Esc로 취소할 수 있습니다.
+**프로젝트**에서 세션을 우클릭하거나 세부 정보 창의 **…** 메뉴를 열고 **세션 삭제…**를 선택하세요. 원본 앱, 세션 이름, ID와 하위 기록 수를 확인하세요. Esc로 취소할 수 있습니다.
 
 - **Codex**에서 **영구 삭제**를 선택하면 원본과 연결된 하위 에이전트 기록이 삭제됩니다. 복구할 수 없습니다. 하위 세션만 삭제할 때는 해당 하위 행에서 시작하세요.
 - **Claude Code**에서 **휴지통으로 이동**을 선택하면 이 Mac의 대화 파일과 해당 세션 폴더, 확인된 데스크톱 기록을 휴지통으로 옮깁니다. 동기화된 복사본과 공유 기록은 남을 수 있습니다.
 - 작업 중이거나 입력을 기다리는 것으로 감지된 세션은 삭제가 차단됩니다. 삭제해도 프로젝트 파일, 브라우저 탭과 실행 중인 서버는 유지됩니다.
 
-Choose **Settings → Language → English** to switch languages. In the project tree, table or inspector, use the trash icon on a session to review its original provider, name and ID. The app checks again for changed records and detected active work when you confirm. The Codex CLI permanently deletes that session and its descendants, even those outside the recent list. Claude Code moves the local transcript, associated session directory and verified Desktop metadata to this Mac’s Trash. Shared history and synced copies can remain. Deletion leaves project files and running processes alone.
+Choose **Settings → Language → English** to switch languages. Right-click a session or open the inspector’s **…** menu and choose **Delete Session** to review its original provider, name and ID. The app checks again for changed records and detected active work when you confirm. The Codex CLI permanently deletes that session and its descendants, even those outside the recent list. Claude Code moves the local transcript, associated session directory and verified Desktop metadata to this Mac’s Trash. Shared history and synced copies can remain. Deletion leaves project files and running processes alone.
 
 ## Back and Forward
 
@@ -28,26 +30,20 @@ In **Previews**, click the session name beside the folder icon to reveal its pro
 
 ## Filter Projects by activity or usage
 
-Open **Projects** with **⌘1**. Use the checkboxes above the tree or table. Leave all three unchecked to see everything.
+Choose **All** to include finished tasks that still have running processes. **Active** shows working agents and sessions waiting for input. **Needs input** narrows that list to requests for a response or approval. Counts include matching subagents. The Pickle app has no individual sessions.
 
-| Check | What you see |
-| --- | --- |
-| Active | Sessions working or waiting for input, including those without a measured process |
-| CPU | Sessions using at least 0.1% of a core at the displayed precision by default |
-| Memory | Any measured memory by default, including preview servers left running by completed sessions |
-| Active, CPU and Memory with Match Any | Active sessions plus anything still using CPU or memory |
-| CPU and Memory with Match All | Only sessions meeting both resource thresholds |
+Select **CPU** or **Memory** to sort projects and their branches by combined usage. Click again to reverse the order. Unmeasured rows sort last. The tree starts with the highest memory usage first. For a stable activity and name order, choose **Default order** in the sliders menu.
 
-Use the sliders button to change the minimum CPU or memory. **Match Any** and **Match All** apply when at least two conditions are checked. **Clear** resets the project filters, thresholds and tree order. You can combine a filter with the search field.
+The sliders button opens optional minimum CPU and memory filters. **Match Any** accepts either resource threshold. **Match All** requires both. The selected activity filter always applies. A parent shown for context contributes no extra usage to a filtered total.
 
-Choose **Highest CPU** or **Most memory** in the tree to rank project folders and their branches by measured usage. The table uses its sortable column headers. Each folder total covers matched processes, including subagents and previews, counted once within that project. A **Parent** line gives context for a matching subagent and contributes no extra usage. Pickle can match resource filters in the tree at the application level. A dash means no measurement is available.
+Select a session to see its local processes and memory trend. Each point represents a measured sample, grouped into ten-second intervals. Up to 30 minutes of history stays in memory while the session has a matched process. Pausing monitoring stops sampling. Quit clears the history. Choose **Review server** to check the port, folder and connections. Stopping a server and deleting a conversation are separate actions.
 
 ## Project tree
 
-Open **Projects** with **⌘1**. Click a folder or its disclosure arrow to expand it. A row is one conversation or delegated task. The first line names the task. The second shows the agent and its latest observed activity. Each session has a single place in the tree. Its subagents, preview servers and assigned Aside tabs appear below it. An active branch opens automatically, with inactive conversations grouped in **Other Sessions**. Use the toolbar arrows to collapse or expand all project folders.
+Open **Projects** with **⌘1**. Click a folder or its disclosure arrow to expand it. A row is one conversation or delegated task. The first line names the task. The second identifies the agent and flags running servers. Open **Recent Activity** in the detail pane for the latest events. Each session has a single place in the tree. Its subagents, preview servers and assigned Aside tabs appear below it. Active branches open automatically. Large groups collect inactive conversations without measured processes in **Other Sessions**. Use the toolbar arrows to collapse or expand all project folders.
 
 - The **Active** sidebar shortcut is **⇧⌘A**. On a provider or subagent page, use **Active Only** to narrow the list.
-- **⌘2** shows the project tree. **⌘3** opens the sortable session table. By default the tree keeps active sessions first and sorts by name within each group so incoming events don’t reshuffle the rows.
+- **⌘2** shows the project tree. **⌘3** opens the sortable session table.
 - **⌘F** searches by title, project, provider or ID. **⌘+** and **⌘−** change the content size from 80% to 150%. **⌘0** restores 100%. The zoom animation follows Reduce Motion.
 - **Move to Project** appears when you right-click a main session or Pickle. Choose **New Project…** or an existing destination. **Automatic** restores the original grouping. Changes stay in Agent Control. Files, Git worktrees and the provider’s own projects are unchanged.
 
@@ -57,7 +53,7 @@ Open **Projects** with **⌘1**. Click a folder or its disclosure arrow to expan
 
 ## Agents and tabs
 
-- Click a Codex or Claude session to open it by ID. **ⓘ** opens local details, matched processes, activity and parent or child navigation. Press **⌥⌘I** to toggle the inspector. Right-click for the session ID or an available link.
+- Select a session to inspect it locally. **Open in Codex** or **Open in Claude** opens the original conversation by ID when available. Expand **Session details** for project assignment, parent and child navigation and metadata. Press **⌥⌘I** to toggle the inspector. Right-click for the session ID or an available link.
 - Identity comes from provider IDs. Repeated titles get an ID suffix. Internal Guardian reviews and archived sessions are omitted. These filters never delete history. Codex uses its thread link. Claude Desktop uses the saved local session ID associated with each CLI UUID. For CLI-only logs the app tries [Claude’s Desktop resume command](https://code.claude.com/docs/en/desktop) with that UUID. Connectivity, sign-in or a busy session can prevent loading. The local Claude inspector remains available.
 - **Pickle** opens with **⌘5**. Click **Open Pickle** to launch or focus the installed app. Agent Control shows whether Pickle is running and the measured CPU and memory of its process tree. **Change…** assigns it to a project. It starts under **Unassigned**. App activity is separate from conversation activity and is excluded from the active session count. Pickle chat data and individual tasks are unavailable.
 - **Aside** opens with **⌘4**. Select one tab or use ⌘-click for multiple tabs, then choose **Assign to Session**. Click the arrow next to a tab, or double-click the tab to focus it in Aside. **Use Detected Session** removes a manual override. **⌘R** refreshes. Groups live in Agent Control and do not move browser tabs.

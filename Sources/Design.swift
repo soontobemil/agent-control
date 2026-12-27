@@ -16,7 +16,8 @@ struct StatusText: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(phase.color).frame(width: 7, height: 7)
-            Text(ui(phase.rawValue)).lineLimit(1)
+            Text(ui(phase.rawValue)).lineLimit(1).foregroundStyle(
+                phase == .attention ? Color.orange : Color.primary)
         }.font(.callout)
     }
 }
@@ -48,21 +49,25 @@ struct MacStatus: View {
                         ? ui("Monitoring paused") : bilingual("\(s.working) working", "작업 중 \(s.working)개")
                 )
                 .fontWeight(.medium)
-                Text(bilingual("\(s.waiting) need input", "입력 필요 \(s.waiting)개")).foregroundStyle(.secondary)
+                Text(bilingual("\(s.waiting) need input", "입력 필요 \(s.waiting)개")).foregroundStyle(
+                    .secondary)
             }.help(ui("Includes visible and hidden subagents across projects."))
-            History(values: store.concurrency, top: max(3, (store.concurrency.max() ?? 0) + 1), tint: .green)
+            History(
+                values: store.concurrency, top: max(3, (store.concurrency.max() ?? 0) + 1), tint: .green)
             Divider()
             VStack(alignment: .leading, spacing: 3) {
                 Text(store.cpu.isEmpty ? "CPU —" : String(format: "CPU %.0f%%", s.cpu)).fontWeight(.medium)
-                Text(bilingual("\(s.busyWorkers) busy workers", "프로세스 \(s.busyWorkers)개 작업 중")).foregroundStyle(
-                    .secondary)
+                Text(bilingual("\(s.busyWorkers) busy workers", "프로세스 \(s.busyWorkers)개 작업 중"))
+                    .foregroundStyle(
+                        .secondary)
             }
             History(values: store.cpu, tint: .accentColor)
             Divider()
             VStack(alignment: .leading, spacing: 3) {
                 Text(bilingual("Memory \(sizeText(s.used))", "메모리 \(sizeText(s.used))")).fontWeight(.medium)
-                Text(bilingual("\(s.pressureLabel) pressure", "메모리 압력 \(ui(s.pressureLabel))")).foregroundStyle(
-                    .secondary)
+                Text(bilingual("\(s.pressureLabel) pressure", "메모리 압력 \(ui(s.pressureLabel))"))
+                    .foregroundStyle(
+                        .secondary)
             }
             History(values: store.memory, tint: s.pressure > 1 ? .orange : .green)
             Spacer(minLength: 0)
@@ -85,67 +90,88 @@ struct MacStatus: View {
 }
 struct ProjectFilters: View {
     @ObservedObject var store: Store
-    private var controls: some View {
-        HStack(spacing: 16) {
-            Toggle(ui("Active"), isOn: $store.options.projectFilter.active)
-                .help(ui("Working or waiting for input, even without a measured process"))
-            Toggle(store.projectFilter.cpuLabel, isOn: $store.options.projectFilter.cpu)
-                .help(ui("Show sessions using at least this much CPU across their processes"))
-            Toggle(store.projectFilter.memoryLabel, isOn: $store.options.projectFilter.memory)
-                .help(ui("Include sessions holding memory, even after the agent finishes"))
-        }.toggleStyle(.checkbox).fixedSize()
-    }
-    private var actions: some View {
-        HStack(spacing: 10) {
-            Picker(ui("Match"), selection: $store.options.projectFilter.requireAll) {
-                Text(ui("Match Any")).tag(false)
-                Text(ui("Match All")).tag(true)
-            }.labelsHidden().pickerStyle(.menu).fixedSize().disabled(store.projectFilter.count < 2)
-                .help(
-                    ui(
-                        "Match Any includes a session if one checked condition is true. Match All requires every checked condition."
-                    )
-                )
-            Menu(ui("Thresholds"), systemImage: "slider.horizontal.3") {
+    @State private var thresholds = false
+    private var advanced: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Toggle(store.projectFilter.cpuLabel, isOn: $store.options.projectFilter.cpu)
+                Spacer()
                 Picker(ui("Minimum CPU"), selection: $store.options.projectFilter.cpuMinimum) {
                     ForEach([0.1, 1, 5, 10, 25, 50, 100], id: \.self) { n in
                         Text(String(format: "%g%%", n)).tag(n)
                     }
+                }.labelsHidden().fixedSize().onChange(of: store.projectFilter.cpuMinimum) {
+                    store.options.projectFilter.cpu = true
                 }
+            }
+            HStack {
+                Toggle(store.projectFilter.memoryLabel, isOn: $store.options.projectFilter.memory)
+                Spacer()
                 Picker(ui("Minimum Memory"), selection: $store.options.projectFilter.memoryMB) {
                     ForEach([0, 100, 256, 512, 1024, 2048, 4096, 8192], id: \.self) { n in
                         Text(n == 0 ? ui("Any usage") : sizeText(UInt64(n) * 1_048_576)).tag(n)
                     }
+                }.labelsHidden().fixedSize().onChange(of: store.projectFilter.memoryMB) {
+                    store.options.projectFilter.memory = true
                 }
-                Divider()
-                Button(ui("Reset Thresholds")) {
-                    store.options.projectFilter.cpuMinimum = 0.1
-                    store.options.projectFilter.memoryMB = 0
-                }
-            }.labelStyle(.iconOnly).menuIndicator(.hidden).fixedSize().help(ui("Set CPU and memory thresholds"))
-            Button(ui("Clear")) { store.options.projectFilter = ProjectFilter() }
-                .buttonStyle(.link).disabled(store.projectFilter == ProjectFilter()).help(
-                    ui("Reset project filters and tree order"))
-            Spacer(minLength: 6)
+            }
+            Picker(ui("Match"), selection: $store.options.projectFilter.requireAll) {
+                Text(ui("Match Any")).tag(false)
+                Text(ui("Match All")).tag(true)
+            }.pickerStyle(.segmented).labelsHidden().disabled(
+                !store.projectFilter.cpu || !store.projectFilter.memory)
             if store.tree {
                 Picker(ui("Sort"), selection: $store.options.projectFilter.sort) {
                     ForEach(ProjectSort.allCases, id: \.self) { mode in Text(ui(mode.rawValue)).tag(mode) }
-                }.labelsHidden().pickerStyle(.menu).fixedSize().help(
-                    ui("Sort project folders and sessions by combined usage, including subagents"))
+                }.onChange(of: store.projectFilter.sort) { store.options.projectFilter.ascending = false }
             }
-        }
+            HStack {
+                Button(ui("Clear Filters")) {
+                    clear()
+                    thresholds = false
+                }
+                Spacer()
+                Button(ui("Done")) { thresholds = false }.keyboardShortcut(.defaultAction)
+            }
+        }.toggleStyle(.checkbox).padding(16).frame(width: 290)
+    }
+    func clear() {
+        store.options.projectFilter.cpu = false
+        store.options.projectFilter.memory = false
     }
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) {
-                controls
-                actions
+        let filter = store.projectFilter
+        let scope = Binding(get: { store.projectFilter.scope }, set: store.setScope)
+        let counts = store.scopeCounts
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Picker(ui("Status"), selection: scope) {
+                    ForEach(ProjectScope.allCases, id: \.self) { mode in
+                        Text(
+                            "\(mode == .all ? bilingual("All","전체") : ui(mode.rawValue))  \(counts[mode,default:0])"
+                        ).tag(mode)
+                    }
+                }.labelsHidden().pickerStyle(.segmented).fixedSize()
+                Spacer()
+                Button(ui("Thresholds"), systemImage: "slider.horizontal.3") { thresholds.toggle() }
+                    .labelStyle(.iconOnly).buttonStyle(.borderless)
+                    .help(ui("Set CPU and memory thresholds")).popover(isPresented: $thresholds) { advanced }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                controls
-                actions
+            if filter.cpu || filter.memory {
+                HStack {
+                    Text(
+                        [filter.cpu ? filter.cpuLabel : nil, filter.memory ? filter.memoryLabel : nil]
+                            .compactMap { $0 }
+                            .joined(
+                                separator: filter.requireAll
+                                    ? bilingual(" and ", " 및 ") : bilingual(" or ", " 또는 ")
+                            )
+                    )
+                    .foregroundStyle(.secondary)
+                    Button(ui("Clear")) { clear() }.buttonStyle(.link)
+                }.font(.callout)
             }
-        }.font(.callout).controlSize(.regular).padding(.horizontal, 16).padding(.vertical, 9)
+        }.padding(.horizontal, 16).padding(.vertical, 10)
     }
 }
 struct FilterEmpty: View {
@@ -159,7 +185,10 @@ struct FilterEmpty: View {
                     ? ui("No sessions currently meet these conditions.")
                     : ui("Try changing the filters or search text."))
         } actions: {
-            Button(ui("Clear Filters")) { store.options.projectFilter = ProjectFilter() }
+            Button(ui("Clear Filters")) {
+                store.options.projectFilter = ProjectFilter(sort: .memory)
+                store.query = ""
+            }
         }
     }
 }
@@ -170,19 +199,20 @@ struct SessionTable: View {
         let filtered = store.visible
         return order.isEmpty ? filtered : filtered.sorted(using: order)
     }
-    // A click opens exactly the immutable row the user saw. Selection changes from a
-    // search, a keyboard arrow, or a data refresh must never activate another app.
-    private func cell<V: View>(_ s: Session, alignment: Alignment = .leading, @ViewBuilder content: () -> V)
+    // Row selection stays local. Only an explicit Open action activates the provider.
+    private func cell<V: View>(
+        _ s: Session, alignment: Alignment = .leading, @ViewBuilder content: () -> V
+    )
         -> some View
     {
         Button {
-            store.open(s)
+            store.inspect(s)
         } label: {
             content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment).contentShape(
                 Rectangle())
         }
         .buttonStyle(.plain)
-        .help(bilingual("Open \(s.displayName) in \(s.provider)", "\(s.provider)에서 \(s.displayName) 열기"))
+        .help(ui("Show Details"))
         .contextMenu {
             Button(bilingual("Open in \(s.provider)", "\(s.provider)에서 열기")) { store.open(s) }
             Button(ui("Show Details")) { store.inspect(s) }
@@ -234,12 +264,11 @@ struct SessionTable: View {
                 }
             }.width(min: 64, ideal: 84, max: 98)
             TableColumn("") { s in
-                HStack(spacing: 10) {
-                    Button(ui("Show Details"), systemImage: "info.circle") { store.inspect(s) }.help(
-                        bilingual("Inspect \(s.taskName)", "\(s.taskName) 세부 정보"))
-                    DeleteSessionButton(store: store, session: s)
-                }.labelStyle(.iconOnly).buttonStyle(.borderless)
-            }.width(55)
+                Button(
+                    bilingual("Open in \(s.provider)", "\(s.provider)에서 열기"), systemImage: "arrow.up.right"
+                ) { store.open(s) }
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+            }.width(26)
         }
         .tableStyle(.inset(alternatesRowBackgrounds: false))
         .contextMenu(forSelectionType: String.self) { ids in
@@ -272,37 +301,51 @@ struct SessionTable: View {
             }
         }
     }
+    private var list: some View {
+        VStack(spacing: 0) {
+            if store.page == .sessions { ProjectFilters(store: store) }
+            if store.tree { SessionTree(store: store) } else { table }
+        }
+    }
     var body: some View {
         VStack(spacing: 0) {
-            if store.page == .sessions {
-                ProjectFilters(store: store)
-                Divider()
+            GeometryReader { frame in
+                let compact = frame.size.width < (store.tree ? 758 : 900)
+                let selected = store.showInspector ? store.selected : nil
+                let detail = selected != nil && (!compact || store.selection != nil)
+                HStack(spacing: 0) {
+                    if !compact || !detail { list }
+                    if detail, let selected {
+                        if !compact { Divider() }
+                        VStack(spacing: 0) {
+                            if compact {
+                                Button(ui("Back"), systemImage: "chevron.left") {
+                                    store.showInspector = false
+                                }
+                                .buttonStyle(.link).frame(maxWidth: .infinity, alignment: .leading).padding(
+                                    12)
+                            }
+                            Inspector(store: store, s: selected).id(selected.id)
+                        }.frame(width: compact ? nil : min(336, max(256, frame.size.width * 0.30)))
+                            .background(Color(nsColor: .controlBackgroundColor).opacity(0.5))
+                    }
+                }.frame(width: frame.size.width, height: frame.size.height)
             }
-            if store.tree { SessionTree(store: store) } else { table }
             Divider()
-            if let top = store.sample.servers.first, top.ram > 4_294_967_296 {
+            if let top = store.sample.servers.first(where: { $0.owner.isEmpty }), top.ram > 4_294_967_296 {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text(
                         bilingual(
-                            "Preview on port \(String(top.port)) is using \(sizeText(top.ram)).",
-                            "포트 \(top.port)의 미리보기 서버가 메모리 \(sizeText(top.ram))를 사용 중입니다.")
+                            "Unassigned server on port \(String(top.port)) is using \(sizeText(top.ram)).",
+                            "포트 \(top.port)의 미지정 서버가 메모리 \(sizeText(top.ram))를 사용 중입니다.")
                     ).lineLimit(1)
                     Spacer()
-                    Button(ui("Inspect Preview")) { store.review(top) }.controlSize(.small)
+                    Button(bilingual("Review server", "서버 확인")) { store.review(top) }.controlSize(.small)
                 }.font(.callout).padding(.vertical, 7).padding(.horizontal, 16)
                 Divider()
             }
             MacStatus(store: store)
-        }
-        .inspector(isPresented: $store.showInspector) {
-            Group {
-                if let session = store.selected {
-                    Inspector(store: store, s: session).id(session.id)
-                } else {
-                    ContentUnavailableView(ui("Select a Session"), systemImage: "sidebar.right")
-                }
-            }.inspectorColumnWidth(min: 268, ideal: 308, max: 450)
         }
     }
 }

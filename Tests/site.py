@@ -48,8 +48,12 @@ class Page(HTMLParser):
         if tag == "link" and "hreflang" in attr:
             self.translations[attr["hreflang"]] = attr["href"]
         if tag == "script":
-            assert attr.get("type") == "application/ld+json"
-            self.jsonld = True
+            if "src" in attr:
+                assert attr["src"].split("?")[0] in ("./demo.js", "../demo.js")
+                assert "defer" in attr
+            else:
+                assert attr.get("type") == "application/ld+json"
+                self.jsonld = True
         for key in ("href", "src"):
             if key in attr:
                 self.links.append(attr[key])
@@ -100,6 +104,13 @@ for url, page in pages.items():
     assert any(entry.get("url") == url and entry.get("@id") == url + "#page"
                for entry in page.graph)
     if url in (HOME, HOME + "ko/"):
+        source = (SITE / url[len(HOME):] / "index.html").read_text(encoding="utf-8")
+        assert "ac-preview" in page.ids and 'class="ac-fallback"' in source
+        assert 'class="ac-window" role="region" hidden' in source
+        assert 'data-sort="cpu"' in source and 'data-sort="ram"' in source
+        for asset in ("demo.css", "demo.js"):
+            version = sha256((SITE / asset).read_bytes()).hexdigest()[:10]
+            assert any(link.endswith(asset + "?v=" + version) for link in page.links)
         assert page.translations == {"en": HOME, "ko": HOME + "ko/", "x-default": HOME}
         app = next(n for n in page.graph if n["@type"] == "SoftwareApplication")
         assert app["softwareVersion"] == VERSION and app["sameAs"] == REPO
@@ -113,4 +124,11 @@ for url, page in pages.items():
 for file in (SITE / "llms.txt", SITE / "Guide.md", ROOT / "README.md"):
     for link in re.findall(r"\]\((https://[^)]+)\)", file.read_text(encoding="utf-8")):
         check_link(HOME, link)
+demo = (SITE / "demo.js").read_text(encoding="utf-8")
+for forbidden in ("window.openai", "Tweak", "fetch(", "XMLHttpRequest", "WebSocket", "localStorage"):
+    assert forbidden not in demo, forbidden
+fixture = (SITE / "Projects.png").read_bytes()
+assert int.from_bytes(fixture[16:20], "big") == 1010
+assert int.from_bytes(fixture[20:24], "big") == 600
+assert "Projects.png?v=" + sha256(fixture).hexdigest()[:10] in (SITE / "demo.css").read_text(encoding="utf-8")
 print(f"PASS {len(pages)} pages, internal links, anchors, languages, sitemap and v{VERSION} metadata")
