@@ -4,7 +4,7 @@
 
 **Agent Control** is a free, open-source Mac menu bar app that groups OpenAI Codex and Anthropic Claude Code sessions by project. See which coding agents need input, trace CPU and memory use to matched processes, and find Next.js preview servers that keep running after a task ends.
 
-[Website](https://soontobemil.github.io/agent-control/) · [Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg) · [Build from source](#build-from-source) · [User guide](docs/Guide.md) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
+[Website](https://soontobemil.github.io/agent-control/) · [Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg) · [Build from source](#build-from-source) · [User guide](docs/Guide.md) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ![Two example projects in Agent Control. An expanded Codex session shows two subagents and a Next.js server on port 3000. A Claude Code session needs input.](docs/Projects.png)
 
@@ -12,7 +12,7 @@
 
 ## Quick start
 
-[Download Agent Control 1.9.1 for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg) · [SHA-256 checksum](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg.sha256) · [Release notes](https://github.com/soontobemil/agent-control/releases/tag/v1.9.1)
+[Download Agent Control 1.9.2 for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg) · [SHA-256 checksum](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg.sha256) · [Release notes](https://github.com/soontobemil/agent-control/releases/tag/v1.9.2)
 
 Open the disk image, drag **Agent Control** into **Applications**, and launch it from there. The universal build supports Apple silicon and Intel Macs on **macOS 14 Sonoma or later**. No Xcode required.
 
@@ -40,6 +40,8 @@ The [build script](build.sh) creates an ad hoc signed app using Swift, SwiftUI, 
 | Which task started a development server? | In **Previews**, search by port or PID. Select a Next.js server and follow its owner link when available. |
 | How do I get back to the exact conversation? | Select the session for local details, then choose **Open in Codex** or **Open in Claude** to open the exact conversation by ID. |
 | Where are my subagents? | Expand a session in the project tree with **⌘2**. Switch to the sortable table with **⌘3**. |
+
+CPU shows the share of your whole Mac first. The smaller raw reading counts 100% per logical core. On an 18-core Mac, 120.1% raw is 6.7% of total CPU capacity. The Projects filter uses the whole-Mac percentage.
 
 [Walk through CPU, memory and port attribution](https://soontobemil.github.io/agent-control/monitoring/) · [Filter settings and thresholds](docs/Guide.md#filter-projects-by-activity-or-usage)
 
@@ -77,7 +79,7 @@ Issues and pull requests are welcome. Include your macOS version, the steps to r
 
 **Agent Control은 Codex와 Claude Code 세션을 프로젝트별로 보여 주는 오픈소스 macOS 메뉴 막대 앱입니다.** CPU와 메모리 사용량, 하위 에이전트, 입력이 필요한 작업을 한 화면에서 확인하세요. 세션이 끝난 뒤에도 메모리를 사용하는 Next.js 서버는 **미리보기 서버**에서 찾을 수 있습니다.
 
-[Mac용 다운로드](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg) · [한국어 설치 및 사용 안내](https://soontobemil.github.io/agent-control/ko/) · [세션 삭제 시 주의사항](https://soontobemil.github.io/agent-control/ko/#deletion)
+[Mac용 다운로드](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg) · [한국어 설치 및 사용 안내](https://soontobemil.github.io/agent-control/ko/) · [세션 삭제 시 주의사항](https://soontobemil.github.io/agent-control/ko/#deletion)
 
 ## Reference
 

@@ -154,14 +154,14 @@
   width: 26px;
   height: 26px;
   border-radius: 22%;
-  background: url("./Projects.png?v=dd93497b47") no-repeat;
+  background: url("./Projects.png?v=54215eb799") no-repeat;
   background-size: 4208.333% auto;
 }
 #ac-preview .codex {
-  background-position: 7.302% 22.57%;
+  background-position: 7.302% 24.479%;
 }
 #ac-preview .claude {
-  background-position: 7.302% 57.465%;
+  background-position: 7.302% 59.375%;
 }
 #ac-preview .ac-folder {
   width: 18px;
@@ -320,7 +320,7 @@
 }
 #ac-preview .ac-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 98px 65px 85px;
+  grid-template-columns: minmax(0, 1fr) 98px 70px 85px;
   align-items: center;
   gap: 4px;
   width: 100%;
@@ -410,6 +410,14 @@
   white-space: nowrap;
   font-size: 12.5px;
   font-weight: 510;
+}
+#ac-preview .ac-raw {
+  display: block;
+  margin-top: 2px;
+  color: var(--fade);
+  font-size: 10px;
+  font-weight: 450;
+  line-height: 1.15;
 }
 #ac-preview .ac-item {
   min-height: var(--row);
@@ -688,7 +696,7 @@
 }
 @container window (max-width:820px) {
   #ac-preview .ac-grid {
-    grid-template-columns: minmax(0, 1fr) 85px 54px 68px;
+    grid-template-columns: minmax(0, 1fr) 85px 63px 68px;
     padding-left: 7px;
     padding-right: 8px;
   }
@@ -805,7 +813,7 @@
 }
 @container window (max-width:475px) {
   #ac-preview .ac-grid {
-    grid-template-columns: minmax(0, 1fr) 51px 79px;
+    grid-template-columns: minmax(0, 1fr) 62px 72px;
     padding-inline: 5px;
   }
   #ac-preview .ac-grid > .ac-status {
@@ -883,7 +891,7 @@
     flex: auto;
   }
   #ac-preview .ac-grid {
-    grid-template-columns: minmax(0, 1fr) 44px 70px;
+    grid-template-columns: minmax(0, 1fr) 60px 64px;
     gap: 2px;
   }
   #ac-preview .ac-group .ac-name {

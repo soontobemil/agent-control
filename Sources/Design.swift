@@ -38,10 +38,28 @@ struct History: View {
         .accessibilityHidden(true)
     }
 }
+struct CPUCell: View {
+    let raw: Double?
+    var body: some View {
+        if let raw {
+            let usage = CPUUsage(raw: raw)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(usage.macText)
+                Text(usage.rawText).font(.caption2).foregroundStyle(.secondary)
+            }
+            .lineLimit(1).minimumScaleFactor(0.8).monospacedDigit()
+            .help(usage.detail).accessibilityLabel(usage.detail)
+        } else {
+            Text("—")
+        }
+    }
+}
+
 struct MacStatus: View {
     @ObservedObject var store: Store
     var body: some View {
         let s = store.sample
+        let usage = CPUUsage(system: s.cpu)
         HStack(spacing: 15) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(
@@ -56,7 +74,12 @@ struct MacStatus: View {
                 values: store.concurrency, top: max(3, (store.concurrency.max() ?? 0) + 1), tint: .green)
             Divider()
             VStack(alignment: .leading, spacing: 3) {
-                Text(store.cpu.isEmpty ? "CPU —" : String(format: "CPU %.0f%%", s.cpu)).fontWeight(.medium)
+                HStack(spacing: 5) {
+                    Text(store.cpu.isEmpty ? "CPU —" : "CPU \(usage.macText)").fontWeight(.medium)
+                    if !store.cpu.isEmpty {
+                        Text(usage.rawText).foregroundStyle(.secondary).font(.caption)
+                    }
+                }.help(store.cpu.isEmpty ? "CPU" : usage.detail)
                 Text(bilingual("\(s.busyWorkers) busy workers", "프로세스 \(s.busyWorkers)개 작업 중"))
                     .foregroundStyle(
                         .secondary)
@@ -248,9 +271,9 @@ struct SessionTable: View {
             }.width(min: 90, ideal: 104, max: 125)
             TableColumn("CPU", value: \.cpu) { s in
                 cell(s, alignment: .trailing) {
-                    Text(s.workers.isEmpty ? "—" : String(format: "%.1f%%", s.cpu)).monospacedDigit()
+                    CPUCell(raw: s.workers.isEmpty ? nil : s.cpu)
                 }
-            }.width(min: 58, ideal: 72, max: 92)
+            }.width(min: 70, ideal: 80, max: 96)
             TableColumn(ui("Memory"), value: \.ram) { s in
                 cell(s, alignment: .trailing) {
                     Text(sizeText(s.ram)).monospacedDigit().fontWeight(

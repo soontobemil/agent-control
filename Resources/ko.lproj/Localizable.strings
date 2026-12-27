@@ -44,7 +44,7 @@
 "Zoom In" = "확대";
 "Show Agent Control" = "Agent Control 열기";
 "Paused" = "일시 정지됨";
-"CPU %.0f%% · %@ in use" = "CPU %.0f%% · %@ 사용 중";
+"CPU %@ · %@ in use" = "CPU %@ · %@ 사용 중";
 "Active Sessions" = "활성 세션";
 "Open Pickle" = "Pickle 열기";
 "Aside Tabs" = "Aside 탭";
@@ -134,7 +134,7 @@
 "Original group · " = "원래 그룹 · ";
 "Move…" = "이동…";
 "Idle candidates" = "유휴 후보";
-"Over 30 minutes old, under 1% CPU and no observed clients" = "실행한 지 30분 이상이고 CPU 사용률이 1% 미만이며 감지된 연결이 없는 서버";
+"Over 30 minutes old, under 1% raw CPU and no observed clients" = "실행한 지 30분 이상이고 코어 하나 기준 CPU 사용률이 1% 미만이며 감지된 연결이 없는 서버";
 "Rule active" = "규칙 적용 중";
 "Port" = "포트";
 "Clients" = "연결 수";
@@ -205,7 +205,7 @@
 "Session Activity" = "세션 활동";
 "Codex conversations" = "Codex 대화";
 "Claude Code sessions" = "Claude Code 세션";
-"Activity comes from local events and may lag. Process totals include only matched workers. CPU usage is per core and can exceed 100%." = "로컬 활동 기록은 뒤늦게 반영될 수 있습니다. 연결된 프로세스만 집계합니다. CPU 사용률은 코어 하나를 기준으로 하므로 100%를 넘을 수 있습니다.";
+"Activity comes from local events and may lag. Process totals include only matched workers. CPU shows the share of the whole Mac first. The raw value counts 100% per logical core." = "로컬 활동 기록은 뒤늦게 반영될 수 있습니다. 연결된 프로세스만 집계합니다. CPU는 Mac 전체 사용률을 먼저 표시합니다. 아래 코어 기준 수치는 논리 코어 하나를 100%로 계산합니다.";
 "Project and Aside assignments are saved locally. Internal reviews and archived conversations are hidden." = "프로젝트 및 Aside 탭 할당은 이 Mac에 저장합니다. 내부 검토와 보관된 대화는 목록에서 숨깁니다.";
 "Preview Rules" = "미리보기 서버 규칙";
 "Scheduled restarts" = "예약된 재시작";

@@ -26,7 +26,7 @@
     session: ["Session", "세션"],
     state: ["Status", "상태"],
     memory: ["Memory", "메모리"],
-    minCPU: ["Min CPU (%)", "최소 CPU (%)"],
+    minCPU: ["Min Mac CPU (%)", "최소 Mac CPU (%)"],
     minRAM: ["Min memory (GB)", "최소 메모리 (GB)"],
     sortBy: ["Sort by ", "정렬 기준 "],
     clear: ["Clear filters", "필터 지우기"],
@@ -130,7 +130,7 @@
       app: 0,
       title: ["Rebuild search index", "검색 색인 다시 만들기"],
       state: "run",
-      cpu: 76.9,
+      cpu: 120.1,
       ram: 1200,
       text: [
         "Codex is rebuilding the local index. This session is using the most CPU of the six sessions.",
@@ -192,7 +192,19 @@
   const t = (k) => tx(labels[k]);
   const name = (r) => (r.app ? "Claude Code" : "Codex");
   const fmt = (n) => (n >= 1000 ? +(n / 1000).toFixed(1) + " GB" : n ? n + " MB" : "—");
-  const cpu = (n, measured = true) => (measured ? n.toFixed(1) + "%" : "—");
+  // Fixed sample hardware. The demo never reads the visitor's processor count.
+  const cores = 18;
+  const macCPU = (raw) => Math.round(Math.min(100, raw / cores) * 10) / 10;
+  const macText = (raw) => (raw > 0 && !macCPU(raw) ? "<0.1%" : macCPU(raw).toFixed(1) + "%");
+  const rawText = (raw) => (s.ko ? "코어 " + raw.toFixed(1) + "%" : raw.toFixed(1) + "% raw");
+  const cpu = (raw, measured = true) => (measured ? macText(raw) + " · " + rawText(raw) : "—");
+  const cpuCell = (raw, measured) => {
+    if (!measured) return "—";
+    const hint = s.ko ? "Mac 전체 사용률과 코어 기준 사용률 (코어 1개 = 100%)" :
+      "Share of the whole Mac and raw CPU (one core = 100%)";
+    return '<span title="' + hint + '">' + macText(raw).replace("<", "&lt;") +
+      '<small class="ac-raw">' + rawText(raw) + "</small></span>";
+  };
   const sum = (a, key) => a.reduce((tot, r) => tot + r[key], 0);
   const items = () =>
     rows.map((r) => (r.id === 0 && s.stopped ? { ...r, ram: 0, cpu: 0, text: labels.stopped } : r));
@@ -200,7 +212,7 @@
     rs.filter(
       (r) =>
         (s.filter === "all" || (s.filter === "active" && r.state !== "done") || r.state === s.filter) &&
-        r.cpu >= Number(s.cpu) &&
+        macCPU(r.cpu) >= Number(s.cpu) &&
         r.ram >= 1000 * Number(s.ram),
     );
   const sort = (a, b) =>
@@ -250,7 +262,7 @@
           img(2) +
           g.title +
           '</span><span class="ac-status"></span><span class="ac-num">' +
-          cpu(g.cpu, g.ram > 0) +
+          cpuCell(g.cpu, g.ram > 0) +
           '</span><span class="ac-num">' +
           fmt(g.ram) +
           "</span></button>";
@@ -274,7 +286,7 @@
               "</span></span>" +
               status(r) +
               '<span class="ac-num">' +
-              cpu(r.cpu, r.ram > 0) +
+              cpuCell(r.cpu, r.ram > 0) +
               '</span><span class="ac-num ac-ram" style="--width:' +
               width +
               '%">' +
@@ -449,7 +461,7 @@
       .map((key) => {
         const n = rs.filter(
           (r) =>
-            r.cpu >= Number(s.cpu) &&
+            macCPU(r.cpu) >= Number(s.cpu) &&
             r.ram >= 1000 * Number(s.ram) &&
             (key === "all" || (key === "active" ? r.state !== "done" : r.state === key)),
         ).length;

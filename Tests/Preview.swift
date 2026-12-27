@@ -8,6 +8,7 @@ import SwiftUI
         app.setActivationPolicy(.accessory)
         app.appearance = NSAppearance(named: .darkAqua)
         let store = Store()
+        store.tree = !CommandLine.arguments.contains("--table")
         let now = Date()
         let mb: UInt64 = 1_048_576
         var state = Sample(stamp: now, cpu: 38, total: 32768 * mb, used: 17200 * mb, pressure: 1)
@@ -47,7 +48,7 @@ import SwiftUI
             12.6,
             480, 22)
         add(
-            "Forest Notes", "index", "Rebuild the search index", "Codex", .working, "Running command", 45.8,
+            "Forest Notes", "index", "Rebuild the search index", "Codex", .working, "Running command", 120.1,
             970, 15)
         for (index, mbUsed) in [
             300, 420, 398, 832, 1732, 2198, 2340, 2100, 3128, 4087, 4270, 5213, 5100, 5721, 6010, 7199, 7400,

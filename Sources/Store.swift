@@ -64,6 +64,46 @@ enum ProjectScope: String, CaseIterable {
         }
     }
 }
+// Worker counters use 100% for one logical CPU. Host ticks already use the whole Mac.
+// Keep the original counters for sorting, aggregation, and idle/build safety checks.
+struct CPUUsage {
+    static let logicalCPUs = max(1, ProcessInfo.processInfo.processorCount)
+    let raw: Double
+    let mac: Double
+    let cores: Int
+
+    init(raw: Double, cores: Int = logicalCPUs) {
+        self.cores = max(1, cores)
+        self.raw = max(0, raw)
+        mac = min(100, self.raw / Double(self.cores))
+    }
+
+    init(system: Double, cores: Int = logicalCPUs) {
+        self.cores = max(1, cores)
+        mac = min(100, max(0, system))
+        raw = mac * Double(self.cores)
+    }
+
+    // Match the tenths people see in the column, even at a filter boundary.
+    var displayedMac: Double { (mac * 10).rounded() / 10 }
+    private func percent(_ value: Double) -> String {
+        if value > 0 && value < 0.05 { return "<0.1%" }
+        return String(format: "%.1f%%", (value * 10).rounded() / 10)
+    }
+    var macText: String { percent(mac) }
+    var rawText: String {
+        let value = percent(raw)
+        return bilingual("\(value) raw", "코어 \(value)")
+    }
+    var summary: String { "\(macText) · \(rawText)" }
+    var detail: String {
+        let used = String(format: "%.2f", raw / 100)
+        return bilingual(
+            "\(macText) of this Mac · \(rawText) · \(used) of \(cores) logical cores. 100% raw is one core.",
+            "Mac 전체 \(macText) · \(rawText) · 논리 코어 \(cores)개 중 \(used)개 사용. 코어 100%는 코어 1개입니다.")
+    }
+}
+
 struct ProjectFilter: Equatable {
     var scope: ProjectScope = .all
     var cpu = false, memory = false, requireAll = false
@@ -73,13 +113,13 @@ struct ProjectFilter: Equatable {
     var ascending = false
     var enabled: Bool { scope != .all || cpu || memory }
     var focused: Bool { enabled }
-    var cpuLabel: String { "CPU ≥ " + String(format: "%g%%", cpuMinimum) }
+    var cpuLabel: String { bilingual("Mac CPU ≥ ", "Mac 전체 CPU ≥ ") + String(format: "%g%%", cpuMinimum) }
     var memoryLabel: String {
         memoryMB == 0 ? ui("Memory > 0") : ui("Memory ≥ ") + sizeText(UInt64(memoryMB) * 1_048_576)
     }
     func resources(_ percent: Double, _ ram: UInt64) -> Bool {
         guard cpu || memory else { return true }
-        let busy = (percent * 10).rounded() >= cpuMinimum * 10
+        let busy = cpu && CPUUsage(raw: percent).displayedMac >= cpuMinimum
         let resident = ram > 0 && ram >= UInt64(memoryMB) * 1_048_576
         if requireAll { return (!cpu || busy) && (!memory || resident) }
         return (cpu && busy) || (memory && resident)

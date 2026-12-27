@@ -129,7 +129,8 @@ struct Inspector: View {
                                 }.contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }
-                        LabeledContent("CPU", value: String(format: "%.1f%%", s.cpu)).monospacedDigit()
+                        let usage = CPUUsage(raw: s.cpu)
+                        LabeledContent("CPU", value: usage.summary).monospacedDigit().help(usage.detail)
                         DisclosureGroup(
                             bilingual("Processes (\(s.workers.count))", "프로세스 (\(s.workers.count))"),
                             isExpanded: $expanded
@@ -138,7 +139,7 @@ struct Inspector: View {
                                 HStack {
                                     Text(w.label).lineLimit(1)
                                     Spacer()
-                                    Text(String(format: "%.0f%%", w.cpu))
+                                    CPUCell(raw: w.cpu)
                                     Text(sizeText(w.ram))
                                 }.font(.caption).monospacedDigit().padding(.vertical, 3)
                                     .help(
@@ -279,7 +280,7 @@ struct Previews: View {
                     .secondary)
                 Spacer()
                 Toggle(ui("Idle candidates"), isOn: $store.onlyQuiet).toggleStyle(.checkbox)
-                    .help(ui("Over 30 minutes old, under 1% CPU and no observed clients"))
+                    .help(ui("Over 30 minutes old, under 1% raw CPU and no observed clients"))
             }.padding(.horizontal, 16).padding(.vertical, 10)
             Text(
                 ui(
@@ -312,7 +313,7 @@ struct Previews: View {
                     Text(w.clients < 0 ? ui("Unknown") : String(w.clients))
                 }.width(70)
                 TableColumn("CPU", value: \.cpu) { w in
-                    Text(String(format: "%.1f%%", w.cpu)).monospacedDigit()
+                    CPUCell(raw: w.cpu)
                 }.width(72)
                 TableColumn(ui("Memory"), value: \.ram) { w in
                     Text(sizeText(w.ram)).monospacedDigit().fontWeight(

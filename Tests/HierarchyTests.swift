@@ -6,6 +6,23 @@ import SwiftUI
         precondition(elapsed(172800 + 3600) == (Language.current == .ko ? "2일 1시간" : "2d 1h"))
         try SessionDeletionTests.run()
         if CommandLine.arguments.contains("--codex-fixture") { try CodexDeletionTests.run() }
+        let usage = CPUUsage(raw: 120.1, cores: 18)
+        precondition(usage.raw == 120.1 && usage.macText == "6.7%")
+        precondition(usage.rawText == (Language.current == .ko ? "코어 120.1%" : "120.1% raw"))
+        precondition(CPUUsage(raw: 0, cores: 18).macText == "0.0%")
+        precondition(CPUUsage(raw: 0.2, cores: 18).macText == "<0.1%")
+        precondition(CPUUsage(raw: 100, cores: 8).mac == 12.5)
+        precondition(CPUUsage(raw: 810, cores: 8).mac == 100)
+        precondition(CPUUsage(raw: 810, cores: 8).raw == 810)
+        precondition(CPUUsage(raw: 50, cores: 0).mac == 50)
+        let host = CPUUsage(system: 38, cores: 18)
+        precondition(host.macText == "38.0%" && host.raw == 684)
+        let minimum = ProjectFilter(cpu: true, cpuMinimum: 5)
+        let cores = Double(CPUUsage.logicalCPUs)
+        precondition(minimum.resources(cores * 4.96, 0))
+        precondition(!minimum.resources(cores * 4.94, 0))
+        precondition(!minimum.resources(0, 0))
+        print("PASS whole-Mac and raw CPU, tiny readings, host scale and rounded thresholds")
         let finished = Session(id: "parent", title: "Build", cwd: "/folder", phase: .ready)
         let child = Session(id: "child", title: "Review", cwd: "/folder", parent: "parent", phase: .working)
         let idle = Session(id: "idle", title: "Quiet", cwd: "/folder", phase: .idle)
@@ -94,7 +111,7 @@ import SwiftUI
         }
         let live = Session(id: "live", title: "Working", cwd: "/a", phase: .working)
         var busy = worker(901, 1, 50)
-        busy.cpu = 120.1
+        busy.cpu = 6.7 * cores
         let heavy = Worker(
             pid: 902, parent: 1, kind: 1, born: 70, ram: 4 * 1_073_741_824, ticks: 0, port: 3456, clients: 0,
             owner: "heavy", name: "preview", cwd: "/b")
@@ -143,6 +160,11 @@ import SwiftUI
         precondition(ui.visible.map(\.id) == [sub.id])
         precondition(OutlineRow.rows(ui.forest, store: ui).contains(where: { $0.id == sub.id }))
         precondition(UsageTotals([heavy, heavy]).ram == heavy.ram)
+        precondition(UsageTotals([busy, busy]).cpu == busy.cpu)
+        precondition(minimum.matches(PickleActivity(installed: true, running: true, processes: [busy])))
+        var idleWorker = heavy
+        idleWorker.cpu = 1.2
+        precondition(!idleWorker.quiet)
         precondition(!ui.projectFilter.matches(PickleActivity(installed: true, running: false)))
         precondition(
             ui.projectFilter.matches(PickleActivity(installed: true, running: true, processes: [heavy])))

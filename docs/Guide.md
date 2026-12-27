@@ -2,7 +2,7 @@
 
 A local menu bar utility for macOS 14 and later. Open **Agent Control** from your Applications folder. The number beside the terminal face in the menu bar shows how many sessions and subagents appear to be working. Click the face to open a recent session, show the main window or quit. Closing the dashboard keeps the menu bar monitor running.
 
-[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
+[Download for Mac](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg) · [Installation](https://soontobemil.github.io/agent-control/#install) · [Trace CPU and memory](https://soontobemil.github.io/agent-control/monitoring/) · [Data and privacy](https://soontobemil.github.io/agent-control/privacy/) · [한국어](https://soontobemil.github.io/agent-control/ko/)
 
 ## 언어와 미리보기 서버
 
@@ -34,7 +34,9 @@ Choose **All** to include finished tasks that still have running processes. **Ac
 
 Select **CPU** or **Memory** to sort projects and their branches by combined usage. Click again to reverse the order. Unmeasured rows sort last. The tree starts with the highest memory usage first. For a stable activity and name order, choose **Default order** in the sliders menu.
 
-The sliders button opens optional minimum CPU and memory filters. **Match Any** accepts either resource threshold. **Match All** requires both. The selected activity filter always applies. A parent shown for context contributes no extra usage to a filtered total.
+The first CPU percentage is the share of the whole Mac. The smaller raw number counts 100% per logical core. For example, 120.1% raw means about 1.2 cores, or 6.7% of an 18-core Mac. Hover over CPU for the core count.
+
+The sliders button opens optional minimum CPU and memory filters. The CPU minimum uses the displayed Mac percentage. **Match Any** accepts either resource threshold. **Match All** requires both. The selected activity filter always applies. A parent shown for context contributes no extra usage to a filtered total.
 
 Select a session to see its local processes and memory trend. Each point represents a measured sample, grouped into ten-second intervals. Up to 30 minutes of history stays in memory while the session has a matched process. Pausing monitoring stops sampling. Quit clears the history. Choose **Review server** to check the port, folder and connections. Stopping a server and deleting a conversation are separate actions.
 
@@ -62,7 +64,7 @@ Open **Projects** with **⌘1**. Click a folder or its disclosure arrow to expan
 ## System tools
 
 - **System usage** appears below the tree and table. Click **Inspect Preview** when the memory warning appears to review the largest server. The menu bar and graph count working sessions including subagents.
-- **Previews** lists detected Next.js listeners in order of memory use. Search by port or PID. **Idle candidates** means no observed clients, less than 1% CPU and a process age of at least 30 minutes. Review the project and owner before stopping a preview. A disconnected browser or another task may still need it.
+- **Previews** lists detected Next.js listeners in order of memory use. Search by port or PID. **Idle candidates** means no observed clients, less than 1% raw CPU and a process age of at least 30 minutes. Review the project and owner before stopping a preview. A disconnected browser or another task may still need it.
 - **Docker** lists running and paused containers and finds local images with no container references. The view uses Docker Desktop’s local Unix socket. Select a container and click **Check Clients** to count other PostgreSQL clients with a read-only query. A count is a point-in-time observation. No database contents are displayed.
 - **Build Queue** runs `npm run build` and `npm run test` from trusted project folders in CI mode, including their npm lifecycle scripts. One job runs at a time by default. The optional pressure check holds launches when macOS reports critical memory pressure or the number of busy build and test workers reaches the selected limit. Workers are treated as busy during their first 15 seconds or when using at least 3% of a core. Work launched by other apps is observed only. An individual job can spawn multiple workers. The queue displays exit status and discards output.
 - **Settings** controls refresh speed and optional macOS notifications. Notification titles can include a session name. The dashboard refreshes every four seconds by default and samples at most every ten seconds in the background. Use **⌘R** for a manual refresh.
@@ -83,7 +85,7 @@ Monitoring starts with all cleanup and restart rules off. Rules and queued jobs 
 
 The app reads the local Codex SQLite index, the project names and membership settings in Codex, Claude Desktop’s session metadata and up to 256 KiB from the tail of changed event logs. When Desktop metadata is unavailable it also checks the first and last 64 KiB of a Claude log for its title and project. It considers up to 100 recent main Codex sessions, 75 recent Codex subagents, indexed sessions linked to running processes and up to 40 unarchived Claude Code logs from the past week. Session names may include user text. The app keeps activity categories in memory and saves only preferences, including local task names, project names, assignments and tab links. It has no cloud backend or telemetry. It does not install shell hooks, login items or daemons. Projects you choose to run have their own permissions and network behavior.
 
-Session status is inferred from observed events. Work with no log updates for 150 seconds can appear quiet. A waiting state expires after two hours of silence. A local format change may affect detection. Process attribution relies on validated session identifiers and process ancestry. Unmatched processes stay out of session totals. A dash means there is no measured footprint. CPU is per core for processes and sessions. System CPU is normalized across all cores. App memory is the process footprint including compressed pages. Global memory is estimated from macOS counters and can differ from Activity Monitor.
+Session status is inferred from observed events. Work with no log updates for 150 seconds can appear quiet. A waiting state expires after two hours of silence. A local format change may affect detection. Process attribution relies on validated session identifiers and process ancestry. Unmatched processes stay out of session totals. A dash means there is no measured footprint. CPU is shown both as a share of all logical cores and as raw CPU time. The system graph uses the whole-Mac scale. Totals are calculated before rounding. App memory is the process footprint including compressed pages. Global memory is estimated from macOS counters and can differ from Activity Monitor.
 
 ## Build and test
 

@@ -158,7 +158,7 @@ struct JobPage: View {
                         TableColumn(ui("Worker"), value: \.label)
                         TableColumn(ui("Project"), value: \.project)
                         TableColumn("PID") { w in Text(String(w.pid)) }.width(70)
-                        TableColumn("CPU") { w in Text(String(format: "%.1f%%", w.cpu)) }.width(80)
+                        TableColumn("CPU") { w in CPUCell(raw: w.cpu) }.width(80)
                         TableColumn(ui("Memory")) { w in Text(sizeText(w.ram)) }.width(90)
                     }.tableStyle(.inset(alternatesRowBackgrounds: true))
                         .overlay {
@@ -211,7 +211,7 @@ struct Preferences: View {
                     value: String(store.sample.conversations.filter { $0.provider == "Claude" }.count))
                 Text(
                     ui(
-                        "Activity comes from local events and may lag. Process totals include only matched workers. CPU usage is per core and can exceed 100%."
+                        "Activity comes from local events and may lag. Process totals include only matched workers. CPU shows the share of the whole Mac first. The raw value counts 100% per logical core."
                     )
                 ).foregroundStyle(.secondary)
                 Text(

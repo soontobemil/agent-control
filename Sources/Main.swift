@@ -56,8 +56,8 @@ struct Sidebar: View {
                 Label(ui("This Mac"), systemImage: "laptopcomputer").font(.callout.weight(.medium))
                 Text(
                     bilingual(
-                        "\(ProcessInfo.processInfo.processorCount) cores · \(s.total/1_073_741_824) GB RAM",
-                        "\(ProcessInfo.processInfo.processorCount)코어 · 메모리 \(s.total/1_073_741_824) GB"))
+                        "\(CPUUsage.logicalCPUs) cores · \(s.total/1_073_741_824) GB RAM",
+                        "\(CPUUsage.logicalCPUs)코어 · 메모리 \(s.total/1_073_741_824) GB"))
                 Text(String(format: ui("%.3f TB free"), Double(s.freeDisk) / 1e12))
             }.font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -223,7 +223,8 @@ struct AppMenu: View {
                 : bilingual(
                     "\(sample.working) working · \(sample.waiting) need input",
                     "작업 중 \(sample.working)개 · 입력 필요 \(sample.waiting)개"))
-        Text(String(format: ui("CPU %.0f%% · %@ in use"), sample.cpu, sizeText(sample.used)))
+        let cpu = store.cpu.isEmpty ? "—" : CPUUsage(system: sample.cpu).summary
+        Text(String(format: ui("CPU %@ · %@ in use"), cpu, sizeText(sample.used)))
         Divider()
         ForEach(sample.conversations.prefix(8)) { session in
             Button {

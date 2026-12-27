@@ -16,7 +16,7 @@
   <meta property="og:url" content="https://soontobemil.github.io/agent-control/privacy/">
   <meta property="og:title" content="Agent Control privacy, local session data and deletion on macOS">
   <meta property="og:description" content="Agent Control reads local Codex and Claude Code records and macOS process information. It stores preferences on your Mac and has no hosted backend or telemetry.">
-  <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png">
+  <meta property="og:image" content="https://soontobemil.github.io/agent-control/Projects.png?v=54215eb799">
   <meta property="og:image:alt" content="Example project tree showing Codex subagents, a Claude Code session waiting for input and a Next.js preview with CPU and memory measurements.">
   <meta property="og:image:width" content="1010">
   <meta property="og:image:height" content="600">
@@ -76,7 +76,7 @@
         <h2>Which sessions appear in Agent Control?</h2>
         <dl>
           <dt>Codex</dt>
-          <dd>Agent Control 1.9.1 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
+          <dd>Agent Control 1.9.2 uses the local SQLite index at <code>~/.codex/state_5.sqlite</code>. It queries up to 100 recent primary sessions, 75 recent subagents and indexed sessions associated with running processes. It also checks local project assignments. Archived sessions and internal Guardian reviews are omitted.</dd>
           <dt>Claude Code</dt>
           <dd>The monitor checks <code>~/.claude/projects</code> for up to 40 recent, unarchived session logs modified within the past seven days. It uses matching Claude Desktop session metadata when available. Ordinary Claude chats are outside the scope of this view.</dd>
           <dt>Local processes</dt>
@@ -111,7 +111,7 @@
     </article>
   </main>
   <footer>
-    <span>Agent Control 1.9.1 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
+    <span>Agent Control 1.9.2 · <a href="https://github.com/soontobemil/agent-control/blob/main/LICENSE">MIT license</a></span>
     <span><a href="https://github.com/soontobemil/agent-control">GitHub ↗</a><a href="https://github.com/soontobemil/agent-control/blob/main/docs/Guide.md">User guide</a><a href="../llms.txt">Docs index</a></span>
   </footer>
 </body>

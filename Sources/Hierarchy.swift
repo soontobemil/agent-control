@@ -313,9 +313,9 @@ private struct UsageColumns: View {
                 if header {
                     heading(.cpu, "CPU")
                 } else {
-                    Text(measured ? String(format: "%.1f%%", cpu) : "—")
+                    CPUCell(raw: measured ? cpu : nil)
                 }
-            }.frame(width: 56 * scale, alignment: .trailing)
+            }.frame(width: 70 * scale, alignment: .trailing)
             Group {
                 if header {
                     heading(.memory, ui("Memory"))
@@ -667,8 +667,7 @@ struct PickleRow: View {
                     Spacer()
                     Text(ui(app.status)).foregroundStyle(.secondary)
                     if !app.processes.isEmpty {
-                        Text(String(format: "%.1f%%", app.cpu)).frame(
-                            width: 64 * store.scale, alignment: .trailing)
+                        CPUCell(raw: app.cpu).frame(width: 72 * store.scale, alignment: .trailing)
                         Text(sizeText(app.ram)).frame(width: 78 * store.scale, alignment: .trailing)
                     }
                     Image(systemName: "arrow.up.right").foregroundStyle(.secondary)
@@ -712,8 +711,14 @@ struct PicklePage: View {
                     }
                 }
                 Section(ui("App Activity")) {
-                    LabeledContent(
-                        "CPU", value: app.processes.isEmpty ? "—" : String(format: "%.1f%%", app.cpu))
+                    LabeledContent("CPU") {
+                        if app.processes.isEmpty {
+                            Text("—")
+                        } else {
+                            let usage = CPUUsage(raw: app.cpu)
+                            Text(usage.summary).monospacedDigit().help(usage.detail)
+                        }
+                    }
                     LabeledContent(ui("Memory"), value: sizeText(app.ram))
                     Text(
                         ui(
@@ -728,7 +733,7 @@ struct PicklePage: View {
                                 Text(w.name).lineLimit(1)
                                 Text("PID \(String(w.pid))").foregroundStyle(.secondary)
                                 Spacer()
-                                Text(String(format: "%.1f%%", w.cpu)).frame(width: 72, alignment: .trailing)
+                                CPUCell(raw: w.cpu).frame(width: 72, alignment: .trailing)
                                 Text(sizeText(w.ram)).frame(width: 86, alignment: .trailing)
                             }.monospacedDigit()
                         }

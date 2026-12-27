@@ -2,12 +2,14 @@
 
 > Agent Control is an independent MIT-licensed Mac menu bar app for monitoring OpenAI Codex and Anthropic Claude Code sessions by project. It attributes local CPU and memory to matched processes and helps trace Next.js servers to the tasks that started them.
 
-Version 1.9.1 requires macOS 14 or later. The universal DMG runs on Apple silicon and Intel Macs. Open it and drag Agent Control to Applications. This ad hoc signed build is not Apple-notarized. Xcode is only needed for source builds. The app supports English and Korean. Activity is inferred, and a missing process measurement is not proof that an agent has stopped. The app does not measure tokens, billing or cloud model resources.
+Version 1.9.2 requires macOS 14 or later. The universal DMG runs on Apple silicon and Intel Macs. Open it and drag Agent Control to Applications. This ad hoc signed build is not Apple-notarized. Xcode is only needed for source builds. The app supports English and Korean. Activity is inferred, and a missing process measurement is not proof that an agent has stopped. The app does not measure tokens, billing or cloud model resources.
+
+CPU shows the share of the whole Mac on a 0–100% scale, followed by raw CPU at 100% per logical core. Project thresholds use the whole-Mac figure. Server idle checks use raw CPU.
 
 ## Downloads
 
-- [Download Agent Control 1.9.1 for macOS](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg)
-- [SHA-256 checksum](https://github.com/soontobemil/agent-control/releases/download/v1.9.1/Agent-Control-1.9.1-universal.dmg.sha256)
+- [Download Agent Control 1.9.2 for macOS](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg)
+- [SHA-256 checksum](https://github.com/soontobemil/agent-control/releases/download/v1.9.2/Agent-Control-1.9.2-universal.dmg.sha256)
 - [Installation and first launch](https://soontobemil.github.io/agent-control/#install)
 
 ## Documentation
