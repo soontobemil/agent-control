@@ -101,6 +101,9 @@ for url, page in pages.items():
         app = next(n for n in page.graph if n["@type"] == "SoftwareApplication")
         assert app["softwareVersion"] == VERSION and app["sameAs"] == REPO
         check_link(url, app["installUrl"])
+        commands = (SITE / url[len(HOME):] / "index.html").read_text(encoding="utf-8")
+        snippet = commands.split("<pre><code>")[1].split("</code></pre>")[0]
+        assert snippet == (ROOT / "README.md").read_text(encoding="utf-8").split("```sh\n")[1].split("\n```")[0]
     for link in page.links + [page.meta["og:image"]]:
         check_link(url, link)
 

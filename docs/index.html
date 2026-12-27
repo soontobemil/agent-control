@@ -120,7 +120,7 @@
   <main id="main">
     <div class="hero">
       <p class="kicker">macOS 14+ · Free and open source</p>
-      <h1>Monitor Codex and Claude Code sessions on your Mac</h1>
+      <h1>Monitor Codex and <span>Claude Code</span> sessions on your Mac</h1>
       <p class="lead">Agent Control is a Mac menu bar app that groups AI coding agents by project. Find sessions waiting for input and see which local processes are using CPU and memory.</p>
       <div class="actions">
         <a class="primary" href="#install">Build from source</a>
@@ -139,9 +139,9 @@
         <h2>Install Agent Control on macOS</h2>
         <p>Agent Control 1.8 is free under the MIT license. You’ll need macOS 14 Sonoma or later, Xcode and its command line tools. Run these four commands in Terminal.</p>
         <pre><code>git clone https://github.com/soontobemil/agent-control.git
-      cd agent-control
-      ./build.sh
-      open ".build/Agent Control.app"</code></pre>
+cd agent-control
+./build.sh
+open ".build/Agent Control.app"</code></pre>
         <p>The <a href="https://github.com/soontobemil/agent-control/blob/main/build.sh">build script</a> compiles the SwiftUI app and its C process sampler, then signs the app locally. Copy <code>.build/Agent Control.app</code> into Applications to keep it there.</p>
         <p>Start a local Codex or Claude Code session under the same Mac account. Open <strong>Projects</strong> with <kbd>⌘1</kbd>. Closing the window leaves Agent Control in the menu bar.</p>
       </section>
